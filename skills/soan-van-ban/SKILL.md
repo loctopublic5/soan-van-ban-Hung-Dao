@@ -16,7 +16,7 @@ viết cho tròn câu.
 
 Skill này nối tiếp `phan-loai-ho-so-dat-dai`: rổ dữ liệu của hồ sơ quyết định bộ mẫu.
 
-**Người ký, cán bộ theo cấu hình của phòng** (`assets/cau_hinh_chi_nhanh.json`). Plugin `vpdk`
+**Người ký, cán bộ theo cấu hình của phòng** (`assets/cau_hinh_chi_nhanh.json`). Plugin `vpdk-adat`
 là phôi dùng cho nhiều phòng, tổ. Mọi văn bản do **KT. Giám đốc — Phó Giám đốc** ký
 (`ten_nguoi_ky`), Báo cáo "Kính gửi: Phó Giám đốc …". Cán bộ thụ lý cố định trong cấu hình;
 **cán bộ hợp đồng chọn theo lượt** từ danh sách `can_bo_hop_dong_chon` — người dùng nói "cán bộ
@@ -199,6 +199,14 @@ dữ kiện thì lọt qua mắt, và ký rồi mới biết.
 Chưa có thì để rỗng: CHỈ chỗ seri thành «CẦN ĐIỀN», còn người được cấp, năm sinh, thửa,
 diện tích, các dòng ghi chú vẫn ra đủ (chúng suy từ GCN cũ và giấy tờ trong hồ sơ). Không
 bao giờ lấy số seri của GCN cũ; script tự chặn nếu trùng.
+
+**Hồ sơ trong danh sách ngăn chặn giao dịch thì không soạn.** Trước khi sinh văn bản, script tra
+file `.xlsx` mới nhất trong thư mục `ngăn chặn` cạnh `hs chuyển`/`hs trả lại` (tác vụ đọc mail
+tải về mỗi giờ). Trùng số GCN, số CCCD/CMND hay nguyên họ tên là dừng, in `NGĂN CHẶN` kèm các
+dòng trùng. Khi đó báo nguyên các dòng đó cho người dùng và dừng hồ sơ này. **Chỉ ghi
+`"da_kiem_ngan_chan": "<lời người dùng>"` vào `ho_so.json` khi chính người dùng nói đã kiểm, không
+phải hồ sơ bị ngăn chặn** — không tự ghi, không suy ra từ việc tên chỉ trùng một phần. Script in
+`! CHƯA TRA NGĂN CHẶN` thì nói rõ với người dùng là hồ sơ chưa được tra.
 
 **Trống và `false` là hai việc khác nhau.** Trống = chưa biết → «CẦN ĐIỀN». `false` =
 đã xét, hồ sơ này không có → cả đoạn tự biến mất. Với dữ kiện: thửa gốc không đổi số tờ,

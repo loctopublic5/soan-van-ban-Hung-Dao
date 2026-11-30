@@ -222,7 +222,7 @@ td:last-child, th:last-child { padding-right: 0; }
   <p class="eyebrow">Tổ Hưng Đạo — Chi nhánh VPĐKĐĐ Quốc Oai</p>
   <h1>Cẩm nang soạn văn bản hồ sơ đất đai bằng Claude</h1>
   <p class="lead">Claude là trợ lý trên máy tính: anh/chị gõ một câu bằng tiếng Việt, Claude đọc bản scan hồ sơ, điền vào đúng mẫu của Chi nhánh và trả về file Word. Cẩm nang này viết cho người <b>chưa dùng Claude bao giờ</b>. Chỉ cần chép đúng câu lệnh mẫu, thay chỗ chấm chấm bằng thông tin hồ sơ của mình.</p>
-  <p class="meta">Dùng với plugin vpdk (hai lệnh /soan-van-ban và /soan-tra-lai) · cập nhật 05/11/2026</p>
+  <p class="meta">Dùng với plugin vpdk-adat (hai lệnh /soan-van-ban và /soan-tra-lai) · cập nhật 05/11/2026</p>
 </header>
 
 <section class="cong-thuc" aria-labelledby="hai-lenh">
@@ -241,7 +241,7 @@ td:last-child, th:last-child { padding-right: 0; }
   <li><b>Mở ứng dụng Claude</b> trên máy tính và đăng nhập tài khoản của tổ (hỏi người phụ trách nếu chưa có). Màn hình chính có <b>một ô để gõ</b> ở phía dưới — mọi việc đều bắt đầu từ ô đó.</li>
   <li><b>Kiểm tra plugin đã có chưa:</b> bấm vào ô gõ, gõ dấu gạch chéo <b>/</b>. Danh sách lệnh hiện ra phải có <b>soan-van-ban</b> và <b>soan-tra-lai</b>. Không thấy thì báo người phụ trách cài plugin, chưa làm tiếp.</li>
   <li><b>Cho Claude quyền mở thư mục hồ sơ.</b> Claude chỉ đọc được file trong thư mục anh/chị đã cho phép. Khi Claude hỏi xin quyền một thư mục, hãy đồng ý. Nên gom mọi thứ về một thư mục cố định, ví dụ <code>D:\Hồ sơ Claude</code>, cho quyền một lần là dùng mãi.</li>
-  <li><b>Tạo hai thư mục con đúng tên</b>, viết thường có dấu: <code>hs chuyển</code> (hồ sơ đủ điều kiện) và <code>hs trả lại</code> (hồ sơ phải trả lại). Thả bản scan vào đúng thư mục. Kết quả tự về <code>kết quả chuyển</code>, <code>kết quả trả lại</code> nằm cạnh đó, không cần tạo trước.</li>
+  <li><b>Tạo hai thư mục con đúng tên</b>, viết thường có dấu: <code>hs chuyển</code> (hồ sơ đủ điều kiện) và <code>hs trả lại</code> (hồ sơ phải trả lại). Thả bản scan vào đúng thư mục. Kết quả tự về <code>kết quả chuyển</code>, <code>kết quả trả lại</code> nằm cạnh đó, không cần tạo trước. Thư mục <code>ngăn chặn</code> do tác vụ đọc mail tự cập nhật mỗi giờ: Claude tra danh sách trong đó trước khi soạn, hồ sơ trùng số GCN, số căn cước hay họ tên là dừng và báo anh/chị kiểm.</li>
   <li><b>Thử một hồ sơ cũ đã làm tay</b> bằng câu lệnh ở mục 2. So kết quả với bản anh/chị đã làm để quen cách Claude trả lời.</li>
 </ol>
 

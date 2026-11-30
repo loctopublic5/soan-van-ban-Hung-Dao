@@ -397,7 +397,7 @@ function motHoSo(pdf, ctx) {
     const soO = Number((kq.match(/tổng (\d+) ô «CẦN ĐIỀN»/) || [0, 0])[1]);
     // Lọc theo dấu hiệu chắc chắn có trong dòng, không theo hình dạng cột: tên file có
     // dấu cách ("BC 260519-0009.docx") nên mọi mẫu \S+ đều trượt.
-    for (const d of kq.split('\n').filter((x) => x.includes('.docx') && x.includes('→'))) console.log(' ' + d);
+    for (const d of kq.split('\n').filter((x) => (x.includes('.docx') && x.includes('→')) || /NGĂN CHẶN|^Tra ngăn chặn/.test(x))) console.log(' ' + d);
     const cacO = (kq.match(/Các ô cần cán bộ tự điền: (.+)/) || [])[1];
     if (cacO) console.log(`  Ô «CẦN ĐIỀN» (${soO}): ${cacO}`);
     fs.writeFileSync(fileDaSoan, `${new Date().toISOString()}\n`, 'utf8');

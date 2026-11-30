@@ -147,6 +147,18 @@ function kiem(dsFile) {
     loi.push('nguonHoSo/tenTheoNguon không còn nhận đúng "hs chuyển", "hs trả lại"');
   }
 
+  // Ngăn chặn: bắt sót là hồ sơ bị ngăn chặn vẫn ra văn bản; bắt thừa là "Trịnh Khắc Giản" bị chặn vì "Trịnh Khắc Giả".
+  const { traHoSo, tachTen } = require('./ngan_chan.js');
+  const dongNC = (ten, seri = [], giayTo = []) => [{ trang: 't', dong: 1, mo_ta: '', ten, seri, giay_to: giayTo }];
+  if (!tachTen('trần văn ất phạm thị bính').includes('phạm thị bính') || tachTen('mai duy dương').length !== 1
+    || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giả, thửa 1').length !== 1
+    || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giản').length
+    || traHoSo(dongNC([], ['ZZ123456']), 'GCN số zz 123456').length !== 1
+    || traHoSo(dongNC([], [], ['987654321098']), 'CCCD 987654321098').length !== 1
+    || traHoSo(dongNC([], [], ['987654321098']), 'SĐT 9876543210981').length) {
+    loi.push('ngan_chan.js không còn khớp đúng số GCN, số giấy tờ, họ tên');
+  }
+
   for (const sk of skillAnhEm()) {
     if (sk.ten !== sk.thuMuc) loi.push(`skills/${sk.thuMuc}/SKILL.md mang name "${sk.ten}" — phải trùng tên thư mục`);
   }

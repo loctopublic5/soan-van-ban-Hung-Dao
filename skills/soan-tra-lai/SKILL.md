@@ -119,9 +119,16 @@ lại vi phạm` khi chưa có mã), file `TB-TL <mã>.docx` (hoặc `CV <mã>.d
 Người dùng dặn "lưu theo tên chủ và dạng trả lại" thì script đã làm đúng như vậy — không tự tạo
 thêm tầng thư mục.
 
+## Ngăn chặn giao dịch
+
+Script tra danh sách ngăn chặn trước khi sinh văn bản, như skill `soan-van-ban` (mục "Nguyên tắc
+cốt lõi" của nó). Gặp `NGĂN CHẶN` thì báo nguyên các dòng trùng và dừng; chỉ ghi
+`da_kiem_ngan_chan` khi chính người dùng xác nhận. Hồ sơ mất GCN thường có tên trong trang "DS GCN
+bị thu hồi" (dòng "niêm yết công khai mất GCN") — vẫn để người dùng xác nhận, không tự cho qua.
+
 ## Bàn giao
 
 Báo đúng ba điều: văn bản nào, dạng nào, ở đâu · còn bao nhiêu ô «CẦN ĐIỀN», ô nào · chỗ nào
-trong hồ sơ mờ hoặc mâu thuẫn. Dạng `trả lại quy hoạch` thì nhắc người dùng đọc lại đoạn lý do
+trong hồ sơ mờ hoặc mâu thuẫn. Kèm dòng `Tra ngăn chặn` (file nào, cập nhật lúc nào). Dạng `trả lại quy hoạch` thì nhắc người dùng đọc lại đoạn lý do
 (bản gốc đang trùng mẫu hủy đăng ký). Sửa ở mẫu, không sửa ở kết quả; mẫu mới hay sửa mẫu là
 việc của người bảo trì (`../soan-van-ban/references/lam-mau-moi.md`).
