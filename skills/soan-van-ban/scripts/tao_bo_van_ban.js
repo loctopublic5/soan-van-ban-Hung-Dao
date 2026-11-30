@@ -248,6 +248,8 @@ function main() {
       .flatMap(([, v]) => giaTri(v)).concat(path.basename(String(duLieu.pdf_nguon || ''))).join('\n');
     const trung = traHoSo(docDanhSach(fileNC), chuHoSo);
     const capNhat = fs.statSync(fileNC).mtime.toLocaleString('vi-VN');
+    const gio = Math.floor((Date.now() - fs.statSync(fileNC).mtimeMs) / 36e5);
+    if (gio >= 24) console.log(`! DANH SÁCH NGĂN CHẶN CŨ — tải về cách đây ${gio} giờ: lấy thư mới nhất rồi soạn lại.`);
     if (trung.length && !duLieu.da_kiem_ngan_chan) {
       console.error(`NGĂN CHẶN: hồ sơ trùng ${trung.length} dòng trong ${path.basename(fileNC)} (cập nhật ${capNhat}) — không sinh văn bản.`);
       for (const d of trung.slice(0, 15)) console.error(`  trùng ${d.khop} — "${d.trang}" dòng ${d.dong}: ${d.mo_ta.slice(0, 220)}`);
