@@ -67,7 +67,24 @@
       "dia_chi_thua": "địa chỉ thửa đất hiện nay, đầy đủ: \"Thôn A, xã Hưng Đạo, thành phố Hà Nội\"",
       "dia_chi_thua_cu_nay": "địa chỉ thửa đất như trên GCN, kèm địa danh hiện nay nếu đã đổi: \"Thôn A, xã B, huyện C, thành phố Hà Nội cũ (nay là xã Hưng Đạo, thành phố Hà Nội)\"",
       "thoi_han_su_dung": "thời hạn sử dụng chép trên GCN: \"Đất ở lâu dài, đất trồng cây lâu năm đến 01/01/2050\"",
-      "hinh_thuc_su_dung": "hình thức sử dụng: \"Sử dụng chung của vợ và chồng\", \"Sử dụng riêng\""
+      "hinh_thuc_su_dung": "hình thức sử dụng: \"Sử dụng chung của vợ và chồng\", \"Sử dụng riêng\"",
+      "dong_nguon_goc_gcn": "PHIẾU — mảng, mỗi phần tử MỘT dòng mục \"1. Nguồn gốc\", lần lượt từng GCN: \"Giấy chứng nhận quyền sử dụng đất quyền sở hữu nhà ở và tài sản khác gắn liền với đất số <seri> do <cơ quan> cấp ngày <ngày>.\", \"- Địa chỉ: Thửa đất số <thửa>, tờ bản đồ số <tờ> tại xã <xã>, thành phố Hà Nội; ( xã <xã cũ> cũ)\", \"- Diện tích thửa đất: <dt> m2.\", \"- Mục đích sử dụng: …\", \"- Thời hạn sử dụng: …\", có thì thêm \"- Nguồn gốc: …\". Phần tử ĐẦU không có \"- \" (mẫu đã có), từ phần tử thứ hai có \"- \"",
+      "cau_thua_da_cap": "PHIẾU — \"Thửa đất số <thửa>, tờ bản đồ số <tờ> đã được cấp giấy chứng nhận số <seri> do <cơ quan> cấp ngày <ngày>\"; nhiều thửa nối \" và thửa đất số …\"",
+      "so_trich_do": "PHIẾU hợp thửa — số mảnh trích đo chỉnh lý, vd. \"698-2026\"; không có trích đo thì ghi false",
+      "bang_stt": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": số thứ tự thửa cũ",
+      "bang_to_cu": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": số tờ trên GCN",
+      "bang_thua_cu": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": số thửa trên GCN",
+      "bang_dt_cu": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": diện tích trên GCN",
+      "bang_to_moi": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": số tờ mới",
+      "bang_thua_moi": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": số thửa mới",
+      "bang_dt_moi": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": diện tích thửa mới",
+      "bang_dt_o": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": diện tích đất ở của thửa mới",
+      "bang_dt_cln": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": diện tích đất trồng cây lâu năm của thửa mới",
+      "bang_ghi_chu": "PHIẾU — mảng, mỗi phần tử một dòng của bảng, cùng thứ tự ở mọi cột bang_*; dòng không có ô này thì phần tử là \"\": \"Tách 02 thửa\", \"Hợp thành 01 thửa\"",
+      "tong_thua_moi": "PHIẾU — số thửa sau biến động, 2 chữ số: \"02\"",
+      "tong_dt_moi": "PHIẾU — tổng diện tích thửa mới",
+      "tong_dt_o": "PHIẾU — tổng diện tích đất ở",
+      "tong_dt_cln": "PHIẾU — tổng diện tích đất trồng cây lâu năm"
     }
   },
   "doc_tu_gcn_moi": {
@@ -150,7 +167,18 @@
       "cau_noi_dung_bien_dong",
       "cau_lap_van_ban_can_cu",
       "cau_ghi_chu_tai_san_rieng",
-      "cau_tai_san_rieng"
+      "cau_tai_san_rieng",
+      "dong_nguon_goc_gcn",
+      "bang_stt",
+      "bang_to_cu",
+      "bang_thua_cu",
+      "bang_dt_cu",
+      "bang_to_moi",
+      "bang_thua_moi",
+      "bang_dt_moi",
+      "bang_dt_o",
+      "bang_dt_cln",
+      "bang_ghi_chu"
     ]
   },
   "de_nham_lan": {

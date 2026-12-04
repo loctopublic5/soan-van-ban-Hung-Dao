@@ -92,7 +92,7 @@ vpdk-adat\
     ├── nguon_bien.json            ← biến nào thuộc tầng nào (bản máy đọc của bien-so.md)
     ├── cau_hinh_chi_nhanh.json    ← người ký, cán bộ (danh sách cán bộ hợp đồng), cơ quan thuế — SỬA KHI ĐỔI
     ├── cong_thuc_cau.json         ← lưu ý chung cho ô tự viết câu + khuôn viết tay
-    └── mau\                       ← 7 bộ BC-TB-PC (17 file) + 10 dạng trả lại + bộ mất GCN (tra-lai-*\)
+    └── mau\                       ← 7 bộ BC-TB-PC (17 file) + 2 phiếu PTK + 10 dạng trả lại + bộ mất GCN (tra-lai-*\)
         ├── chung\                 ← PC phiếu chuyển thuế, dùng chung nhiều rổ
         ├── giao-dich-trang-4\     ← chuyển nhượng / tặng cho / thừa kế, ghi trang 4
         ├── giao-dich-cap-doi\     ← ba loại trên nhưng cấp GCN mới
@@ -100,7 +100,9 @@ vpdk-adat\
         ├── tach-thua-khong-doi-chu\
         ├── tach-thua-phat-sinh-chu\   ← tách thửa kèm tặng cho hoặc chuyển nhượng
         ├── tach-thua-phan-chia-chung\ ← tách thửa chia tài sản chung, mỗi người một PC
-        └── hop-thua\
+        ├── hop-thua\
+        ├── phieu-tach-thua\         ← phiếu xác nhận cập nhật CSDL (PTK), trước khi lập hợp đồng
+        └── phieu-hop-thua\          ← phiếu PTK hợp thửa, kèm trích đo chỉnh lý
 ```
 
 Mỗi thư mục mẫu chứa file `.docx` (mẫu có ô trống) và `bang_thay_*.json` (bảng dùng để

@@ -178,7 +178,17 @@ function kiem(dsFile) {
   ];
   for (const [f, duong] of canSoatTen) {
     const chu = fs.readFileSync(duong, 'utf8').normalize('NFC');
-    const gap = tenThat.filter((t) => chu.includes(t.normalize('NFC')));
+    // Nguyên tên: "Nguyễn Văn A" trong hồ sơ không được bắt nhầm cán bộ "Nguyễn Văn A Bình" — tên
+    // còn nối tiếp bằng một chữ viết hoa là tên dài hơn, người khác.
+    const chuCai = (c) => /\p{L}/u.test(c || '');
+    const coTen = (t) => {
+      for (let i = chu.indexOf(t); i >= 0; i = chu.indexOf(t, i + 1)) {
+        const sau = chu.slice(i + t.length, i + t.length + 4);
+        if (!chuCai(chu[i - 1]) && !chuCai(sau[0]) && !/^\s+\p{Lu}/u.test(sau)) return true;
+      }
+      return false;
+    };
+    const gap = tenThat.filter((t) => coTen(t.normalize('NFC')));
     if (gap.length) loi.push(`${f} nhắc tới người trong hồ sơ đã ký: ${gap.slice(0, 3).join(', ')}${gap.length > 3 ? '…' : ''} — thay bằng tên giả (Nguyễn Văn A)`);
   }
 
