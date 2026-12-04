@@ -222,7 +222,7 @@ td:last-child, th:last-child { padding-right: 0; }
   <p class="eyebrow">Tổ Hưng Đạo — Chi nhánh VPĐKĐĐ Quốc Oai</p>
   <h1>Cẩm nang soạn văn bản hồ sơ đất đai bằng Claude</h1>
   <p class="lead">Claude là trợ lý trên máy tính: anh/chị gõ một câu bằng tiếng Việt, Claude đọc bản scan hồ sơ, điền vào đúng mẫu của Chi nhánh và trả về file Word. Cẩm nang này viết cho người <b>chưa dùng Claude bao giờ</b>. Chỉ cần chép đúng câu lệnh mẫu, thay chỗ chấm chấm bằng thông tin hồ sơ của mình.</p>
-  <p class="meta">Dùng với plugin vpdk (hai lệnh /soan-van-ban và /soan-tra-lai) · cập nhật 05/11/2026</p>
+  <p class="meta">Dùng với plugin vpdk-adat (hai lệnh /soan-van-ban và /soan-tra-lai) · cập nhật 05/11/2026</p>
 </header>
 
 <section class="cong-thuc" aria-labelledby="hai-lenh">
@@ -241,7 +241,7 @@ td:last-child, th:last-child { padding-right: 0; }
   <li><b>Mở ứng dụng Claude</b> trên máy tính và đăng nhập tài khoản của tổ (hỏi người phụ trách nếu chưa có). Màn hình chính có <b>một ô để gõ</b> ở phía dưới — mọi việc đều bắt đầu từ ô đó.</li>
   <li><b>Kiểm tra plugin đã có chưa:</b> bấm vào ô gõ, gõ dấu gạch chéo <b>/</b>. Danh sách lệnh hiện ra phải có <b>soan-van-ban</b> và <b>soan-tra-lai</b>. Không thấy thì báo người phụ trách cài plugin, chưa làm tiếp.</li>
   <li><b>Cho Claude quyền mở thư mục hồ sơ.</b> Claude chỉ đọc được file trong thư mục anh/chị đã cho phép. Khi Claude hỏi xin quyền một thư mục, hãy đồng ý. Nên gom mọi thứ về một thư mục cố định, ví dụ <code>D:\Hồ sơ Claude</code>, cho quyền một lần là dùng mãi.</li>
-  <li><b>Tạo hai thư mục con đúng tên</b>, viết thường có dấu: <code>hs chuyển</code> (hồ sơ đủ điều kiện) và <code>hs trả lại</code> (hồ sơ phải trả lại). Thả bản scan vào đúng thư mục. Kết quả tự về <code>kết quả chuyển</code>, <code>kết quả trả lại</code> nằm cạnh đó, không cần tạo trước.</li>
+  <li><b>Tạo hai thư mục con đúng tên</b>, viết thường có dấu: <code>hs chuyển</code> (hồ sơ đủ điều kiện) và <code>hs trả lại</code> (hồ sơ phải trả lại). Thả bản scan vào đúng thư mục. Kết quả tự về <code>kết quả chuyển</code>, <code>kết quả trả lại</code> nằm cạnh đó, không cần tạo trước. Thư mục <code>ngăn chặn</code> do tác vụ đọc mail tự cập nhật mỗi giờ: Claude tra danh sách trong đó trước khi soạn, hồ sơ trùng số GCN, số căn cước hay họ tên là dừng và báo anh/chị kiểm.</li>
   <li><b>Thử một hồ sơ cũ đã làm tay</b> bằng câu lệnh ở mục 2. So kết quả với bản anh/chị đã làm để quen cách Claude trả lời.</li>
 </ol>
 
@@ -307,27 +307,37 @@ td:last-child, th:last-child { padding-right: 0; }
     <tr>
       <td>Tách thửa, <b>chủ giữ nguyên</b>. Đơn ghi “Không thay đổi chủ sử dụng đất”.</td>
       <td><span class="ten">tách thửa không đổi chủ</span></td>
-      <td><span class="ma">BC · TB · TBS</span></td>
+      <td><span class="ma">BC · TB · TBS · PTK</span></td>
     </tr>
     <tr>
       <td>Tách thửa rồi <b>tặng cho hoặc chuyển nhượng</b> phần tách ra cho người khác.</td>
       <td><span class="ten">tách thửa tặng cho</span><span class="ten">tách thửa chuyển nhượng</span></td>
-      <td><span class="ma">BC · TB · PC</span><br><span class="chu-thich">mỗi thửa nhận một PC, vợ chồng cùng nhận chung một PC</span></td>
+      <td><span class="ma">BC · TB · PC · PTK</span><br><span class="chu-thich">mỗi thửa nhận một PC, vợ chồng cùng nhận chung một PC</span></td>
     </tr>
     <tr>
       <td>Tách thửa để <b>chia tài sản chung</b> (thường là vợ chồng). Hồ sơ có Văn bản thỏa thuận phân chia tài sản chung, sau khi tách không có người mới.</td>
       <td><span class="ten">tách thửa phân chia tài sản chung</span></td>
-      <td><span class="ma">BC · TB · PC</span><br><span class="chu-thich">mỗi người một PC</span></td>
+      <td><span class="ma">BC · TB · PC · PTK</span><br><span class="chu-thich">mỗi người một PC</span></td>
     </tr>
     <tr>
       <td>Hợp nhiều thửa cùng chủ thành một thửa.</td>
       <td><span class="ten">hợp thửa</span></td>
-      <td><span class="ma">BC · TB</span></td>
+      <td><span class="ma">BC · TB · PTK</span></td>
+    </tr>
+    <tr>
+      <td>Phiếu xác nhận cập nhật cơ sở dữ liệu địa chính khi <b>thẩm tra phương án tách thửa</b>, trước khi các bên lập hợp đồng. Bộ tách thửa đã ra kèm phiếu này; chỉ gọi riêng khi cần mỗi phiếu.</td>
+      <td><span class="ten">phiếu tách thửa</span></td>
+      <td><span class="ma">PTK</span></td>
+    </tr>
+    <tr>
+      <td>Phiếu xác nhận cập nhật cơ sở dữ liệu địa chính khi <b>hợp thửa</b>, kèm mảnh trích đo chỉnh lý. Bộ hợp thửa đã ra kèm phiếu này; chỉ gọi riêng khi cần mỗi phiếu.</td>
+      <td><span class="ten">phiếu hợp thửa</span></td>
+      <td><span class="ma">PTK</span></td>
     </tr>
   </tbody>
 </table>
 </div>
-<p class="chu-thich">BC báo cáo thẩm tra gửi Phó Giám đốc · TB thông báo gửi UBND xã · PC phiếu chuyển thông tin gửi cơ quan thuế · TBS trang bổ sung GCN · BC-TD báo cáo ký duyệt mảnh trích đo.</p>
+<p class="chu-thich">BC báo cáo thẩm tra gửi Phó Giám đốc · PTK phiếu xác nhận cập nhật CSDL gửi Giám đốc VPĐKĐĐ Hà Nội · TB thông báo gửi UBND xã · PC phiếu chuyển thông tin gửi cơ quan thuế · TBS trang bổ sung GCN · BC-TD báo cáo ký duyệt mảnh trích đo.</p>
 
 <h3>Hai chỗ hay nhầm</h3>
 <ul>

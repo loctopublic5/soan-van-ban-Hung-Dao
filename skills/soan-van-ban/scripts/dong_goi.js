@@ -147,6 +147,33 @@ function kiem(dsFile) {
     loi.push('nguonHoSo/tenTheoNguon không còn nhận đúng "hs chuyển", "hs trả lại"');
   }
 
+  // Ngăn chặn: bắt sót là hồ sơ bị ngăn chặn vẫn ra văn bản; bắt thừa là "Trịnh Khắc Giản" bị chặn vì "Trịnh Khắc Giả".
+  const { traHoSo, tachTen } = require('./ngan_chan.js');
+  const dongNC = (ten, seri = [], giayTo = []) => [{ trang: 't', dong: 1, mo_ta: '', ten, seri, giay_to: giayTo }];
+  if (!tachTen('trần văn ất phạm thị bính').includes('phạm thị bính') || tachTen('mai duy dương').length !== 1
+    || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giả, thửa 1').length !== 1
+    || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giản').length
+    || traHoSo(dongNC([], ['ZZ123456']), 'GCN số zz 123456').length !== 1
+    || traHoSo(dongNC([], [], ['987654321098']), 'CCCD 987654321098').length !== 1
+    || traHoSo(dongNC([], [], ['987654321098']), 'SĐT 9876543210981').length
+    || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giả Hoa').length
+    || traHoSo(dongNC(['trịnh khắc giả']), 'TRỊNH KHẮC GIẢ\nCăn cước').length !== 1) {
+    loi.push('ngan_chan.js không còn khớp đúng số GCN, số giấy tờ, họ tên');
+  }
+
+  // Phiếu PTK ra kèm bộ tách/hợp thửa: cột đất ở, cây lâu năm tách từ mục đích; loại đất khác thì để cán bộ điền.
+  const { ghepCau } = require('./ghep_cau.js');
+  const hsPTK = (mucDich) => ({ du_kien: { nguoi: { a: { goi: 'ông', ho_ten: 'Trịnh Khắc Giả' } }, nguoi_de_nghi: ['a'],
+    gcn_cu: { so: 'ZZ 123456', co_quan_cap: 'UBND huyện X', ngay_cap: '01/02/2010', chu: ['a'] },
+    thua_cu: { so: '1', to: '2', dien_tich: '300', muc_dich: 'Đất ở' }, hop_dong: {}, ban_ve: {},
+    thua_moi: [{ so: '10', dien_tich: '100', muc_dich: 'Đất ở', chu: ['a'] }, { so: '11', dien_tich: '200', muc_dich: mucDich, chu: ['a'] }] } });
+  const gPTK = (md) => ghepCau(hsPTK(md), 'tach-thua-khong-doi-chu').giaTri;
+  const g1 = gPTK([{ loai: 'Đất ở', dien_tich: '50' }, { loai: 'Đất trồng cây lâu năm', dien_tich: '150' }]);
+  if (String(g1.bang_dt_o) !== '100.0,50.0' || String(g1.bang_dt_cln) !== '0.0,150.0' || g1.tong_dt_moi !== '300.0'
+    || g1.tong_thua_moi !== '02' || gPTK('Đất trồng lúa').bang_dt_o !== undefined) {
+    loi.push('ghep_cau.js không còn ghép đúng bảng của phiếu PTK');
+  }
+
   for (const sk of skillAnhEm()) {
     if (sk.ten !== sk.thuMuc) loi.push(`skills/${sk.thuMuc}/SKILL.md mang name "${sk.ten}" — phải trùng tên thư mục`);
   }
@@ -166,7 +193,17 @@ function kiem(dsFile) {
   ];
   for (const [f, duong] of canSoatTen) {
     const chu = fs.readFileSync(duong, 'utf8').normalize('NFC');
-    const gap = tenThat.filter((t) => chu.includes(t.normalize('NFC')));
+    // Nguyên tên: "Nguyễn Văn A" trong hồ sơ không được bắt nhầm cán bộ "Nguyễn Văn A Bình" — tên
+    // còn nối tiếp bằng một chữ viết hoa là tên dài hơn, người khác.
+    const chuCai = (c) => /\p{L}/u.test(c || '');
+    const coTen = (t) => {
+      for (let i = chu.indexOf(t); i >= 0; i = chu.indexOf(t, i + 1)) {
+        const sau = chu.slice(i + t.length, i + t.length + 4);
+        if (!chuCai(chu[i - 1]) && !chuCai(sau[0]) && !/^\s+\p{Lu}/u.test(sau)) return true;
+      }
+      return false;
+    };
+    const gap = tenThat.filter((t) => coTen(t.normalize('NFC')));
     if (gap.length) loi.push(`${f} nhắc tới người trong hồ sơ đã ký: ${gap.slice(0, 3).join(', ')}${gap.length > 3 ? '…' : ''} — thay bằng tên giả (Nguyễn Văn A)`);
   }
 

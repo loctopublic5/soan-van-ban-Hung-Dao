@@ -273,7 +273,7 @@ function sinhKhung(bien, nguon, cauHinh, dieuKien, lapLai, duong, ghepDuoc, tenB
   // Thông báo trả lại: câu văn cố định cả trong mẫu, chỉ chừa ô cho dữ kiện — không có gì
   // để ghép, nên không có khối du_kien.
   const khung = traLai ? {
-    _huong_dan: 'THÔNG BÁO TRẢ LẠI: câu văn đã cố định trong mẫu — chỉ điền DỮ KIỆN vào từng ô, chép đúng như giấy tờ (họ tên, số thửa, số GCN, ngày…), không viết câu. Mỗi ô nằm giữa câu nào: xem khung_mau.txt. Ô nào không đọc chắc thì để rỗng — script tự đánh dấu «CẦN ĐIỀN» đúng chỗ, đừng đoán. Các khoá trong _de_trong chỉ có trong hệ thống hoặc do cán bộ tự tra: để nguyên rỗng, TRỪ KHI người dùng đã gõ sẵn giá trị trong câu lệnh.',
+    _huong_dan: 'MẪU CÂU CỐ ĐỊNH (trả lại, phiếu): câu văn đã cố định trong mẫu — chỉ điền DỮ KIỆN vào từng ô, chép đúng như giấy tờ (họ tên, số thửa, số GCN, ngày…), không viết câu. Mỗi ô nằm giữa câu nào: xem khung_mau.txt. Ô nào không đọc chắc thì để rỗng — script tự đánh dấu «CẦN ĐIỀN» đúng chỗ, đừng đoán. Các khoá trong _de_trong chỉ có trong hệ thống hoặc do cán bộ tự tra: để nguyên rỗng, TRỪ KHI người dùng đã gõ sẵn giá trị trong câu lệnh.',
     ma_ho_so: '',
     bo_mau: null,
   } : {
@@ -397,7 +397,7 @@ function motHoSo(pdf, ctx) {
     const soO = Number((kq.match(/tổng (\d+) ô «CẦN ĐIỀN»/) || [0, 0])[1]);
     // Lọc theo dấu hiệu chắc chắn có trong dòng, không theo hình dạng cột: tên file có
     // dấu cách ("BC 260519-0009.docx") nên mọi mẫu \S+ đều trượt.
-    for (const d of kq.split('\n').filter((x) => x.includes('.docx') && x.includes('→'))) console.log(' ' + d);
+    for (const d of kq.split('\n').filter((x) => (x.includes('.docx') && x.includes('→')) || /NGĂN CHẶN|^Tra ngăn chặn/.test(x))) console.log(' ' + d);
     const cacO = (kq.match(/Các ô cần cán bộ tự điền: (.+)/) || [])[1];
     if (cacO) console.log(`  Ô «CẦN ĐIỀN» (${soO}): ${cacO}`);
     fs.writeFileSync(fileDaSoan, `${new Date().toISOString()}\n`, 'utf8');
@@ -438,7 +438,7 @@ function motHoSo(pdf, ctx) {
     .filter((v) => v.lap_lai)
     .map((v) => ({ ten: v.lap_lai, ma: v.ma, bien: v.lap_lai_bien }));
   const ghepDuoc = new Set(bienGhepDuoc(tenBoMau));
-  const traLai = banDo.bo_mau[tenBoMau].nhom === 'tra-lai';
+  const traLai = ['tra-lai', 'phieu'].includes(banDo.bo_mau[tenBoMau].nhom); // câu cố định, không du_kien
   const nhom = sinhKhung(bien, nguon, cauHinh, dieuKien, lapLai, path.join(tmThat, 'ho_so.json'), ghepDuoc, tenBoMau, traLai);
   console.log(`  RỒI ĐIỀN: ${path.resolve(tmThat, 'ho_so.json')}   (khung đã sinh sẵn, chỉ điền giá trị)`);
   if (traLai) {

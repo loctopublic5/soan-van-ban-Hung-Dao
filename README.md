@@ -1,4 +1,4 @@
-# Plugin `vpdk`
+# Plugin `vpdk-adat`
 
 Phôi soạn văn bản hồ sơ đất đai, dùng lại cho nhiều phòng, tổ. Bản đang cấu hình cho **tổ Hưng
 Đạo** — Chi nhánh VPĐKĐĐ Quốc Oai, tách từ skill `soan-van-ban-ho-so-dat-dai` (repo
@@ -19,6 +19,7 @@ các thông báo trả lại; các quyết định của UBND thành phố Hà N
 ```
 <thư mục hồ sơ>\
 ├── hs chuyển\                       ← nguồn BC-TB-PC; thư mục con mang tên mẫu
+├── ngăn chặn\                    ← danh sách ngăn chặn giao dịch (.xlsx), tác vụ đọc mail tải về mỗi giờ
 ├── hs trả lại\                      ← nguồn trả lại; thư mục con mang tên dạng
 ├── kết quả chuyển\<tên chủ> - <mẫu>\  ← mỗi hồ sơ một thư mục; cạnh đó _lam_viec\, _so_ho_so\
 └── kết quả trả lại\<tên chủ> - <mẫu>\
@@ -45,13 +46,13 @@ tiêu đề đời mới `CHI NHÁNH VPĐKĐĐ QUỐC OAI` · `/TB-CNQO`. Lô nh
 `lam_ngay.js --vao <lô> --theo-thu-muc` (mỗi thư mục con mang tên mẫu).
 
 Lệnh trong README này chạy từ `skills\soan-van-ban\`. Phát hành: `PHAT_HANH.bat` ở gốc →
-`dist\vpdk.zip` (plugin) và `dist\skill-le\soan-van-ban.zip` (dự phòng).
+`dist\vpdk-adat.zip` (plugin) và `dist\skill-le\soan-van-ban.zip` (dự phòng).
 
 `SKILL.md` chỉ giữ khung điều phối. Nghiệp vụ chi tiết nằm trong `references\`, và chỉ
 được đọc khi thật sự cần — nhờ vậy mỗi lần gọi skill không phải nạp cả cuốn tài liệu.
 
 ```
-vpdk\
+vpdk-adat\
 ├── .claude-plugin\plugin.json     ← khai báo plugin
 ├── PHAT_HANH.bat                  ← kiểm + đóng gói plugin
 ├── README.md                      ← file này
@@ -91,7 +92,7 @@ vpdk\
     ├── nguon_bien.json            ← biến nào thuộc tầng nào (bản máy đọc của bien-so.md)
     ├── cau_hinh_chi_nhanh.json    ← người ký, cán bộ (danh sách cán bộ hợp đồng), cơ quan thuế — SỬA KHI ĐỔI
     ├── cong_thuc_cau.json         ← lưu ý chung cho ô tự viết câu + khuôn viết tay
-    └── mau\                       ← 7 bộ BC-TB-PC (17 file) + 10 dạng trả lại + bộ mất GCN (tra-lai-*\)
+    └── mau\                       ← 7 bộ BC-TB-PC (17 file) + 2 phiếu PTK + 10 dạng trả lại + bộ mất GCN (tra-lai-*\)
         ├── chung\                 ← PC phiếu chuyển thuế, dùng chung nhiều rổ
         ├── giao-dich-trang-4\     ← chuyển nhượng / tặng cho / thừa kế, ghi trang 4
         ├── giao-dich-cap-doi\     ← ba loại trên nhưng cấp GCN mới
@@ -99,7 +100,9 @@ vpdk\
         ├── tach-thua-khong-doi-chu\
         ├── tach-thua-phat-sinh-chu\   ← tách thửa kèm tặng cho hoặc chuyển nhượng
         ├── tach-thua-phan-chia-chung\ ← tách thửa chia tài sản chung, mỗi người một PC
-        └── hop-thua\
+        ├── hop-thua\
+        ├── phieu-tach-thua\         ← phiếu xác nhận cập nhật CSDL (PTK); ra kèm 3 bộ tách thửa, gọi riêng được
+        └── phieu-hop-thua\          ← phiếu PTK hợp thửa; ra kèm bộ hợp thửa, gọi riêng được
 ```
 
 Mỗi thư mục mẫu chứa file `.docx` (mẫu có ô trống) và `bang_thay_*.json` (bảng dùng để
@@ -145,7 +148,7 @@ Mỗi lần sửa xong:
 
 ```bash
 git commit -am "..."            # để phiên bản ứng với một commit, dễ truy khi có lỗi
-node scripts/dong_goi.js        # kiểm toàn bộ rồi đóng dist/vpdk.zip (plugin) + dist/skill-le/soan-van-ban.zip
+node scripts/dong_goi.js        # kiểm toàn bộ rồi đóng dist/vpdk-adat.zip (plugin) + dist/skill-le/soan-van-ban.zip
 ```
 
 Hoặc bấm đúp `PHAT_HANH.bat` — nó đóng gói, rồi mở sẵn thư mục `dist` và trang Skills.
