@@ -135,6 +135,12 @@
           "ten": "Trang bổ sung Giấy chứng nhận",
           "mau": "mau/tach-thua-khong-doi-chu/Trang-bo-sung.docx",
           "gui": "Kèm GCN"
+        },
+        {
+          "ma": "PTK",
+          "ten": "Phiếu xác nhận cập nhật cơ sở dữ liệu địa chính",
+          "mau": "mau/phieu-tach-thua/PTK.docx",
+          "gui": "Giám đốc VPĐKĐĐ Hà Nội"
         }
       ]
     },
@@ -178,6 +184,12 @@
             "so_dien_thoai"
           ],
           "lap_lai_ghi_chu": "MỖI THỬA nhận theo hợp đồng một phiếu. Đối chiếu bản đã ký: tách thửa chuyển nhượng cho 2 người mua 2 thửa có 2 phiếu (PC 550, PC 551), khác nhau đúng dòng '2.1. Tên' và số thửa; tặng cho 1 người có 1 phiếu. Nhiều người CÙNG NHẬN một thửa (vợ chồng, người đồng nhận) kê khai lệ phí trước bạ, thuế TNCN chung một tờ khai, mỗi người một dòng tỷ lệ — nên chung MỘT phiếu, mục 2.1 ghi đủ các người (sửa 09/2026; trước đó mỗi người một phiếu). 'hau_to' là tên người nhận — ra 'PC <tên>.docx'; phiếu chung thì đủ tên, ngăn bằng dấu phẩy. Người giữ lại phần còn lại KHÔNG có phiếu (không phát sinh nghĩa vụ). gia_tri_theo_hop_dong: tặng cho ghi 0, chuyển nhượng ghi đúng giá của hợp đồng người đó."
+        },
+        {
+          "ma": "PTK",
+          "ten": "Phiếu xác nhận cập nhật cơ sở dữ liệu địa chính",
+          "mau": "mau/phieu-tach-thua/PTK.docx",
+          "gui": "Giám đốc VPĐKĐĐ Hà Nội"
         }
       ]
     },
@@ -220,6 +232,12 @@
             "so_dien_thoai"
           ],
           "lap_lai_ghi_chu": "Đo trên hai Phiếu chuyển thật (PC 454 và PC 455 cùng một hồ sơ): chỉ đúng những chỗ này khác nhau, còn lại dùng chung. 'hau_to' là TÊN NGƯỜI mà phiếu lập cho — hau_to='Nguyễn Văn A' cho ra 'PC Nguyễn Văn A.docx'. Đặt theo người chứ không theo số thửa vì câu đầu tiên phải trả lời khi nhìn hai phiếu trong cùng thư mục là 'phiếu này của ai'; mã hồ sơ đã có ở tên thư mục cha. 'thua_cu_so' ở Phiếu chuyển ghi dạng '197-1 (thửa mới 454)', không phải số thửa trần."
+        },
+        {
+          "ma": "PTK",
+          "ten": "Phiếu xác nhận cập nhật cơ sở dữ liệu địa chính",
+          "mau": "mau/phieu-tach-thua/PTK.docx",
+          "gui": "Giám đốc VPĐKĐĐ Hà Nội"
         }
       ]
     },
@@ -242,6 +260,12 @@
           "ten": "Thông báo cấp GCN sau hợp thửa",
           "mau": "mau/hop-thua/TB-cap-gcn.docx",
           "gui": "UBND xã"
+        },
+        {
+          "ma": "PTK",
+          "ten": "Phiếu xác nhận cập nhật cơ sở dữ liệu địa chính",
+          "mau": "mau/phieu-hop-thua/PTK.docx",
+          "gui": "Giám đốc VPĐKĐĐ Hà Nội"
         }
       ]
     },

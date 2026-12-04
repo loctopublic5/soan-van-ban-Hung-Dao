@@ -658,6 +658,66 @@ R('cau_ghi_chu_hop_tu', HOP, (c) => (thuaGoc(c).length
 R('cau_gcn_cu_thu_hoi', HOP, (c) => (thuaGoc(c).length ? thuaGoc(c).map((g) => gcnGoc(c, g)).join(' và ') : undefined));
 R('dien_tich_thua', ['cap-doi-gcn'], (c) => { const t = c.thuaMoi[0]; return t && coChu(t.dien_tich) ? dt(t.dien_tich) : undefined; });
 
+/* ---- Phiếu xác nhận cập nhật CSDL (PTK) ra kèm bộ tách thửa, hợp thửa ---- */
+const PTK = [...TACH, 'tach-thua-khong-doi-chu', 'hop-thua'];
+/** Thửa gốc của phiếu, một dạng cho cả tách (một GCN cũ) lẫn hợp (du_kien.thua_goc). */
+const gocPhieu = (c) => (c.tenBoMau === 'hop-thua' ? thuaGoc(c).map((g) => ({ ...g, gcn_so: seri(g.gcn_so) }))
+  : c.tc.so ? [{ ...c.tc, gcn_so: c.gc.so.join(', '), gcn_co_quan_cap: c.gc.co_quan_cap, gcn_ngay_cap: c.gc.ngay_cap }] : []);
+const toMoi = (c, t) => t.to || (c.tenBoMau === 'hop-thua' ? (thuaGoc(c)[0] || {}).to : c.toHienTai);
+const hai = (n) => String(n).padStart(2, '0');
+const tong = (ds) => (ds.some(Number.isNaN) ? undefined : ds.reduce((s, x) => s + x, 0).toFixed(1));
+/** Diện tích từng loại đất của một thửa mới. null = thửa có loại đất ngoài đất ở và cây lâu năm:
+ *  hai cột cố định của phiếu không ghi đủ, để cán bộ tự điền. */
+function dtLoai(t, re) {
+  const ds = Array.isArray(t.muc_dich) ? t.muc_dich
+    : nhieuLoai(t.muc_dich) ? String(t.muc_dich).split(';').map((p) => ({ loai: p.split(':')[0], dien_tich: p.split(':')[1] }))
+      : [{ loai: t.muc_dich, dien_tich: t.dien_tich }];
+  if (ds.some((x) => !/đất ở|cây lâu năm|cln/iu.test(String(x.loai || '')))) return null;
+  return ds.filter((x) => re.test(x.loai)).reduce((s, x) => s + Number(dt(x.dien_tich)), 0);
+}
+const cotLoai = (c, re) => { const ds = c.thuaMoi.map((t) => dtLoai(t, re)); return ds.length && !ds.includes(null) ? ds : undefined; };
+const DAT_O = /đất ở/iu;
+const CLN = /cây lâu năm|cln/iu;
+const dongGcn = (c, g) => `số ${g.gcn_so || c.can('', 'số GCN cũ')} do ${c.can(g.gcn_co_quan_cap, 'cơ quan cấp GCN cũ')} cấp ngày ${c.can(ngay(g.gcn_ngay_cap), 'ngày cấp GCN cũ')}`;
+
+// "ông A và vợ là bà B" như phiếu đã ký: quan_he của người đứng sau.
+R('nguoi_de_nghi', PTK, (c) => (deNghi(c).length ? c.noi(deNghi(c).map((m, i) => {
+  const qh = i && coChu(c.nguoi(m).quan_he) ? `${String(c.nguoi(m).quan_he).trim().toLowerCase()} là ` : '';
+  return qh + c.ten(m);
+})) : undefined));
+R('dia_chi_nguoi_de_nghi', PTK, (c) => { const p = c.dk.nguoi[deNghi(c)[0]]; return p && p.dia_chi ? boThon(p.dia_chi) : undefined; });
+R('dong_nguon_goc_gcn', PTK, (c) => {
+  const ds = gocPhieu(c);
+  if (!ds.length) return undefined;
+  const xaCu = String(c.tc.xa_cu || '').split(',')[0].trim();
+  const diaChi = (g) => (c.tc.xa_hien_nay ? `${c.tc.xa_hien_nay}, thành phố Hà Nội` : c.can(boThon(g.dia_chi || c.tc.dia_chi), 'địa chỉ thửa đất'));
+  return ds.flatMap((g, i) => [
+    `${i ? '- ' : ''}Giấy chứng nhận quyền sử dụng đất quyền sở hữu nhà ở và tài sản khác gắn liền với đất ${dongGcn(c, g)}.`,
+    `- Địa chỉ: Thửa đất số ${g.so}, tờ bản đồ số ${g.to} tại ${diaChi(g)}${xaCu ? `; ( ${xaCu} cũ)` : ''}`,
+    `- Diện tích thửa đất: ${dt(g.dien_tich)} m².`,
+    `- Mục đích sử dụng: ${hoaDau(nhieuLoai(g.muc_dich) ? chuoiNhieuLoai(g.muc_dich) : doiDonViM2(String(g.muc_dich || '')))}`,
+    `- Thời hạn sử dụng: ${c.can(g.thoi_han, 'thời hạn sử dụng')}`,
+  ]);
+});
+R('cau_thua_da_cap', PTK, (c) => (gocPhieu(c).length
+  ? hoaDau(gocPhieu(c).map((g) => `thửa đất số ${g.so}, tờ bản đồ số ${g.to} đã được cấp giấy chứng nhận ${dongGcn(c, g)}`).join(' và ')) : undefined));
+// Bảng: một dòng dữ liệu, mỗi ô một mảng — thửa gốc ở các cột cũ, thửa mới ở các cột mới.
+R('bang_stt', PTK, (c) => (gocPhieu(c).length ? gocPhieu(c).map((_, i) => String(i + 1)) : undefined));
+R('bang_to_cu', PTK, (c) => (gocPhieu(c).length ? gocPhieu(c).map((g) => g.to) : undefined));
+R('bang_thua_cu', PTK, (c) => (gocPhieu(c).length ? gocPhieu(c).map((g) => g.so) : undefined));
+R('bang_dt_cu', PTK, (c) => (gocPhieu(c).length ? gocPhieu(c).map((g) => dt(g.dien_tich)) : undefined));
+R('bang_to_moi', PTK, (c) => (c.thuaMoi.length ? c.thuaMoi.map((t) => toMoi(c, t)) : undefined));
+R('bang_thua_moi', PTK, (c) => (c.thuaMoi.length ? c.thuaMoi.map((t) => t.so) : undefined));
+R('bang_dt_moi', PTK, (c) => (c.thuaMoi.length ? c.thuaMoi.map((t) => dt(t.dien_tich)) : undefined));
+R('bang_dt_o', PTK, (c) => { const ds = cotLoai(c, DAT_O); return ds && ds.map((x) => x.toFixed(1)); });
+R('bang_dt_cln', PTK, (c) => { const ds = cotLoai(c, CLN); return ds && ds.map((x) => x.toFixed(1)); });
+R('bang_ghi_chu', PTK, (c) => (c.thuaMoi.length
+  ? [c.tenBoMau === 'hop-thua' ? `Hợp thành ${hai(c.thuaMoi.length)} thửa` : `Tách ${hai(c.thuaMoi.length)} thửa`] : undefined));
+R('tong_thua_moi', PTK, (c) => (c.thuaMoi.length ? (c.tenBoMau === 'hop-thua' ? String(c.thuaMoi.length) : hai(c.thuaMoi.length)) : undefined));
+R('tong_dt_moi', PTK, (c) => (c.thuaMoi.length ? tong(c.thuaMoi.map((t) => Number(dt(t.dien_tich)))) : undefined));
+R('tong_dt_o', PTK, (c) => { const ds = cotLoai(c, DAT_O); return ds && tong(ds); });
+R('tong_dt_cln', PTK, (c) => { const ds = cotLoai(c, CLN); return ds && tong(ds); });
+
 /* ---- Vlap: ghi chú trên GCN cũ nói số tờ, số thửa xác định theo Vlap thì chính là chúng ---- */
 const vlap = (c) => (c.vlap && c.gc.ghi_chu_vlap === true && c.tc.so ? `Thửa đất số ${c.soHienTai}, tờ bản đồ số ${c.toHienTai};` : undefined);
 R('thua_vlap_so_to', TACH, vlap);

@@ -101,8 +101,8 @@ vpdk-adat\
         ├── tach-thua-phat-sinh-chu\   ← tách thửa kèm tặng cho hoặc chuyển nhượng
         ├── tach-thua-phan-chia-chung\ ← tách thửa chia tài sản chung, mỗi người một PC
         ├── hop-thua\
-        ├── phieu-tach-thua\         ← phiếu xác nhận cập nhật CSDL (PTK), trước khi lập hợp đồng
-        └── phieu-hop-thua\          ← phiếu PTK hợp thửa, kèm trích đo chỉnh lý
+        ├── phieu-tach-thua\         ← phiếu xác nhận cập nhật CSDL (PTK); ra kèm 3 bộ tách thửa, gọi riêng được
+        └── phieu-hop-thua\          ← phiếu PTK hợp thửa; ra kèm bộ hợp thửa, gọi riêng được
 ```
 
 Mỗi thư mục mẫu chứa file `.docx` (mẫu có ô trống) và `bang_thay_*.json` (bảng dùng để

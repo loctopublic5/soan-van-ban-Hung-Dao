@@ -155,8 +155,23 @@ function kiem(dsFile) {
     || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giản').length
     || traHoSo(dongNC([], ['ZZ123456']), 'GCN số zz 123456').length !== 1
     || traHoSo(dongNC([], [], ['987654321098']), 'CCCD 987654321098').length !== 1
-    || traHoSo(dongNC([], [], ['987654321098']), 'SĐT 9876543210981').length) {
+    || traHoSo(dongNC([], [], ['987654321098']), 'SĐT 9876543210981').length
+    || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giả Hoa').length
+    || traHoSo(dongNC(['trịnh khắc giả']), 'TRỊNH KHẮC GIẢ\nCăn cước').length !== 1) {
     loi.push('ngan_chan.js không còn khớp đúng số GCN, số giấy tờ, họ tên');
+  }
+
+  // Phiếu PTK ra kèm bộ tách/hợp thửa: cột đất ở, cây lâu năm tách từ mục đích; loại đất khác thì để cán bộ điền.
+  const { ghepCau } = require('./ghep_cau.js');
+  const hsPTK = (mucDich) => ({ du_kien: { nguoi: { a: { goi: 'ông', ho_ten: 'Trịnh Khắc Giả' } }, nguoi_de_nghi: ['a'],
+    gcn_cu: { so: 'ZZ 123456', co_quan_cap: 'UBND huyện X', ngay_cap: '01/02/2010', chu: ['a'] },
+    thua_cu: { so: '1', to: '2', dien_tich: '300', muc_dich: 'Đất ở' }, hop_dong: {}, ban_ve: {},
+    thua_moi: [{ so: '10', dien_tich: '100', muc_dich: 'Đất ở', chu: ['a'] }, { so: '11', dien_tich: '200', muc_dich: mucDich, chu: ['a'] }] } });
+  const gPTK = (md) => ghepCau(hsPTK(md), 'tach-thua-khong-doi-chu').giaTri;
+  const g1 = gPTK([{ loai: 'Đất ở', dien_tich: '50' }, { loai: 'Đất trồng cây lâu năm', dien_tich: '150' }]);
+  if (String(g1.bang_dt_o) !== '100.0,50.0' || String(g1.bang_dt_cln) !== '0.0,150.0' || g1.tong_dt_moi !== '300.0'
+    || g1.tong_thua_moi !== '02' || gPTK('Đất trồng lúa').bang_dt_o !== undefined) {
+    loi.push('ghep_cau.js không còn ghép đúng bảng của phiếu PTK');
   }
 
   for (const sk of skillAnhEm()) {

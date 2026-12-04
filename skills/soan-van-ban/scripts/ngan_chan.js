@@ -95,12 +95,22 @@ function docDanhSach(file) {
 function traHoSo(ds, chuHoSo) {
   const seri = new Set(seriTrong(chuHoSo));
   const giayTo = new Set(soGiayTo(chuHoSo));
-  const chu = ` ${chuan(chuHoSo)} `;
+  // Giữ chữ hoa song song để biết tên trong hồ sơ có còn nối tiếp không: "Trần Thị Mơ" trong danh
+  // sách không phải "Trần Thị Mơ Hoa" trong hồ sơ.
+  // Dấu câu và xuống dòng thành vạch "|": tên đứng cuối một ô không bị coi là nối sang ô sau.
+  const hoa = ` ${String(chuHoSo || '').normalize('NFC').replace(/[^\p{L}\s]|\n/gu, ' | ').replace(/\s+/g, ' ').trim()} `;
+  const chu = hoa.toLowerCase();
+  const coTen = (x) => {
+    for (let i = chu.indexOf(` ${x} `); i >= 0; i = chu.indexOf(` ${x} `, i + 1)) {
+      if (!/^\p{Lu}/u.test(hoa.slice(i + x.length + 2))) return true;
+    }
+    return false;
+  };
   const ra = [];
   for (const d of ds) {
     const s = d.seri.filter((x) => seri.has(x));
     const g = d.giay_to.filter((x) => giayTo.has(x));
-    const t = d.ten.filter((x) => chu.includes(` ${x} `));
+    const t = d.ten.filter(coTen);
     const khop = s.length ? `số GCN ${s.join(', ')}` : g.length ? `số giấy tờ ${g.join(', ')}` : t.length ? `họ tên ${t[0]}` : '';
     if (khop) ra.push({ ...d, khop });
   }
