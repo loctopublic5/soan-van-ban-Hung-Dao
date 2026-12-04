@@ -11,6 +11,25 @@ if errorlevel 1 (
   exit /b 1
 )
 
+rem Keo ban main moi nhat truoc: dong goi ban cu la tai len ban cu ma khong ai biet.
+set "NHANH="
+for /f %%b in ('git rev-parse --abbrev-ref HEAD 2^>nul') do set "NHANH=%%b"
+if "%NHANH%"=="main" (
+  echo Dang keo ban main moi nhat tu GitHub...
+  git pull --ff-only origin main
+  if errorlevel 1 (
+    echo.
+    echo KHONG KEO DUOC MAIN - co thay doi chua commit, lech nhanh hoac mat mang. Khong dong goi.
+    pause
+    exit /b 1
+  )
+) else (
+  if defined NHANH echo Canh bao: dang o nhanh %NHANH%, khong phai main - dong goi dung ban dang co tren may.
+)
+
+rem Xoa goi cu de trong dist chi con goi vua dong, khoi chon nham.
+if exist dist\*.zip del /q dist\*.zip
+
 node skills\soan-van-ban\scripts\dong_goi.js
 if errorlevel 1 (
   echo.
@@ -20,7 +39,7 @@ if errorlevel 1 (
 )
 
 start "" "%~dp0dist"
-start "" "https://claude.ai/customize/skills"
+start "" "https://claude.ai/customize/plugins"
 echo.
 echo Da mo thu muc dist va trang Customize.
 echo Tai dist\vpdk-adat.zip len muc Plugins - plugin gom 2 skill soan-van-ban va soan-tra-lai.
