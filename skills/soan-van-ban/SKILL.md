@@ -34,7 +34,7 @@ node scripts/lam_ngay.js --vao "<...>\hs chuyển" --can-bo "<tên>"   # thư m�
 node scripts/lam_ngay.js --vao "<...>\hs chuyển\A.pdf" --bo-mau "<tên mẫu>"
 ```
 
-`hs chuyển` không nhận mẫu trả lại (trừ `mất giấy chứng nhận`): script dừng và bảo chuyển hồ sơ sang `hs trả lại`.
+`hs chuyển` không nhận mẫu trả lại: script dừng và bảo chuyển hồ sơ sang `hs trả lại`.
 
 **Thư mục hồ sơ tự đặt theo tên chủ và loại biến động**: `<mã ngắn> <tên chủ> - <loại biến
 động>` (chưa có mã thì bỏ mã), ví dụ `Nguyễn Văn A - Tách thửa tặng cho`. Người dùng dặn "lưu

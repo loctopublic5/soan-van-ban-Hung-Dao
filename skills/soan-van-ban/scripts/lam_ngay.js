@@ -168,10 +168,7 @@ function chonBoMau(banDo, nhap) {
   // được chọn khi câu gọi có chữ "trả lại", và ngược lại — để "cấp đổi" không bao giờ ra
   // nhầm "trả lại cấp đổi", hay "trả lại cấp đổi" ra nhầm bộ BC-TB-PC cấp đổi.
   const traLai = /(^|-)tra-lai(-|$)/.test(boDau(nhap));
-  // Riêng bộ khai "goi_khong_tra_lai" (mất GCN: hồ sơ được giải quyết chứ không bị trả lại) nhận
-  // cả tên không có chữ đó.
-  const cac = tatCa.filter((x) => (banDo.bo_mau[x].nhom === 'tra-lai') === traLai
-    || (!traLai && banDo.bo_mau[x].goi_khong_tra_lai));
+  const cac = tatCa.filter((x) => (banDo.bo_mau[x].nhom === 'tra-lai') === traLai);
   // Mẫu trả lại khớp theo mã và tên gọi thôi, không theo câu mô tả: mô tả dài ("…tách thửa
   // vướng quy hoạch…") làm "trả lại tách thửa" rơi đúng vào một dạng trong khi nhiều dạng
   // khác cũng là hồ sơ tách thửa.
@@ -273,7 +270,7 @@ function sinhKhung(bien, nguon, cauHinh, dieuKien, lapLai, duong, ghepDuoc, tenB
   // Thông báo trả lại: câu văn cố định cả trong mẫu, chỉ chừa ô cho dữ kiện — không có gì
   // để ghép, nên không có khối du_kien.
   const khung = traLai ? {
-    _huong_dan: 'MẪU CÂU CỐ ĐỊNH (trả lại, phiếu): câu văn đã cố định trong mẫu — chỉ điền DỮ KIỆN vào từng ô, chép đúng như giấy tờ (họ tên, số thửa, số GCN, ngày…), không viết câu. Mỗi ô nằm giữa câu nào: xem khung_mau.txt. Ô nào không đọc chắc thì để rỗng — script tự đánh dấu «CẦN ĐIỀN» đúng chỗ, đừng đoán. Các khoá trong _de_trong chỉ có trong hệ thống hoặc do cán bộ tự tra: để nguyên rỗng, TRỪ KHI người dùng đã gõ sẵn giá trị trong câu lệnh.',
+    _huong_dan: 'MẪU CÂU CỐ ĐỊNH (trả lại, phiếu, mất GCN): câu văn đã cố định trong mẫu — chỉ điền DỮ KIỆN vào từng ô, chép đúng như giấy tờ (họ tên, số thửa, số GCN, ngày…), không viết câu. Mỗi ô nằm giữa câu nào: xem khung_mau.txt. Ô nào không đọc chắc thì để rỗng — script tự đánh dấu «CẦN ĐIỀN» đúng chỗ, đừng đoán. Các khoá trong _de_trong chỉ có trong hệ thống hoặc do cán bộ tự tra: để nguyên rỗng, TRỪ KHI người dùng đã gõ sẵn giá trị trong câu lệnh.',
     ma_ho_so: '',
     bo_mau: null,
   } : {
@@ -438,7 +435,7 @@ function motHoSo(pdf, ctx) {
     .filter((v) => v.lap_lai)
     .map((v) => ({ ten: v.lap_lai, ma: v.ma, bien: v.lap_lai_bien }));
   const ghepDuoc = new Set(bienGhepDuoc(tenBoMau));
-  const traLai = ['tra-lai', 'phieu'].includes(banDo.bo_mau[tenBoMau].nhom); // câu cố định, không du_kien
+  const traLai = ['tra-lai', 'phieu', 'mat-gcn'].includes(banDo.bo_mau[tenBoMau].nhom); // câu cố định, không du_kien
   const nhom = sinhKhung(bien, nguon, cauHinh, dieuKien, lapLai, path.join(tmThat, 'ho_so.json'), ghepDuoc, tenBoMau, traLai);
   console.log(`  RỒI ĐIỀN: ${path.resolve(tmThat, 'ho_so.json')}   (khung đã sinh sẵn, chỉ điền giá trị)`);
   if (traLai) {
@@ -545,7 +542,7 @@ function inLoiChonMau(chon, nhap, banDo) {
   }
 }
 
-const saiNguon = (bo, nguon) => Boolean(nguon) && nguon.nhom === 'chuyen' && bo.nhom === 'tra-lai' && !bo.goi_khong_tra_lai;
+const saiNguon = (bo, nguon) => Boolean(nguon) && nguon.nhom === 'chuyen' && bo.nhom === 'tra-lai';
 
 /** --theo-thu-muc: mỗi thư mục con của --vao mang TÊN MẪU ("trả lại chậm lũ", "tách thửa
  *  tặng cho"), hồ sơ nào cần mẫu nào thì nằm trong thư mục đó. Dò hết tên thư mục trước khi

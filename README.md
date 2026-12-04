@@ -27,17 +27,19 @@ các thông báo trả lại; các quyết định của UBND thành phố Hà N
 
 Hồ sơ đã soạn được bỏ qua ở các lần sau (`--soan-lai` để soạn lại).
 
-Một plugin, hai skill (văn bản trả lời CCTT đã tách sang plugin `vpdk-kho`, repo riêng):
+Một plugin, ba skill (văn bản trả lời CCTT đã tách sang plugin `vpdk-kho`, repo riêng):
 
 | Skill | Gọi | Làm gì |
 |---|---|---|
 | `soan-van-ban` | `/soan-van-ban`, "soạn báo cáo / thông báo / phiếu chuyển…" | bộ BC-TB-PC trình ký (7 bộ mẫu) |
-| `soan-tra-lai` | `/soan-tra-lai`, "trả lại hồ sơ…", "mất giấy chứng nhận" | thông báo trả lại hồ sơ (10 dạng), tên gọi luôn "trả lại <dạng>"; bộ 3 văn bản mất GCN (CV, BC, QD) |
+| `soan-tra-lai` | `/soan-tra-lai`, "trả lại hồ sơ…" | thông báo trả lại hồ sơ (10 dạng), tên gọi luôn "trả lại <dạng>" |
+| `soan-mat-gcn` | `/soan-mat-gcn`, "mất giấy chứng nhận…" | bộ 3 văn bản cấp lại GCN do mất (CV, BC, QD) |
 
-`soan-tra-lai` chỉ có SKILL.md; script, mẫu, cấu hình nằm chung trong `skills\soan-van-ban\`.
+`soan-tra-lai` và `soan-mat-gcn` chỉ có SKILL.md; script, mẫu, cấu hình nằm chung trong `skills\soan-van-ban\`.
 Mẫu trả lại là các bộ mẫu `"nhom": "tra-lai"` trong `ban_do_ro_mau.json`, thư mục
-`assets\mau\tra-lai-*\`, bản gốc ở `assets\nguon_da_ky\tra-lai-*\`. Bộ `tra-lai-mat-gcn` khai thêm
-`"goi_khong_tra_lai": true` nên gọi được bằng tên không có chữ "trả lại".
+`assets\mau\tra-lai-*\`, bản gốc ở `assets\nguon_da_ky\tra-lai-*\`. Bộ mất GCN giữ mã `tra-lai-mat-gcn`
+(tên thư mục mẫu, bản gốc) nhưng thuộc nhóm `"nhom": "mat-gcn"`: gọi không cần chữ "trả lại", hồ sơ để
+trong `hs chuyển\mất giấy chứng nhận\`.
 
 Khác bản Quốc Oai gốc (27/10/2026): mọi văn bản do **KT. Giám đốc — Phó Giám đốc Tạ Khắc
 Minh** ký (biến `ten_nguoi_ky`, Báo cáo "Kính gửi: Phó Giám đốc …"); cán bộ thụ lý Nguyễn
