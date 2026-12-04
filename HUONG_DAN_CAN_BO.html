@@ -222,15 +222,16 @@ td:last-child, th:last-child { padding-right: 0; }
   <p class="eyebrow">Tổ Hưng Đạo — Chi nhánh VPĐKĐĐ Quốc Oai</p>
   <h1>Cẩm nang soạn văn bản hồ sơ đất đai bằng Claude</h1>
   <p class="lead">Claude là trợ lý trên máy tính: anh/chị gõ một câu bằng tiếng Việt, Claude đọc bản scan hồ sơ, điền vào đúng mẫu của Chi nhánh và trả về file Word. Cẩm nang này viết cho người <b>chưa dùng Claude bao giờ</b>. Chỉ cần chép đúng câu lệnh mẫu, thay chỗ chấm chấm bằng thông tin hồ sơ của mình.</p>
-  <p class="meta">Dùng với plugin vpdk-adat (hai lệnh /soan-van-ban và /soan-tra-lai) · cập nhật 05/11/2026</p>
+  <p class="meta">Dùng với plugin vpdk-adat (ba lệnh /soan-van-ban, /soan-tra-lai và /soan-mat-gcn) · cập nhật 05/11/2026</p>
 </header>
 
 <section class="cong-thuc" aria-labelledby="hai-lenh">
-  <h2 id="hai-lenh" class="nhan">Chỉ có hai lệnh — chọn đúng lệnh trước</h2>
-  <p class="cau">/soan-van-ban — soạn bộ Báo cáo, Thông báo, Phiếu chuyển để trình ký.<br>/soan-tra-lai — soạn Thông báo trả lại hồ sơ chưa đủ điều kiện giải quyết.</p>
+  <h2 id="hai-lenh" class="nhan">Chỉ có ba lệnh — chọn đúng lệnh trước</h2>
+  <p class="cau">/soan-van-ban — soạn bộ Báo cáo, Thông báo, Phiếu chuyển để trình ký.<br>/soan-tra-lai — soạn Thông báo trả lại hồ sơ chưa đủ điều kiện giải quyết.<br>/soan-mat-gcn — soạn bộ văn bản cấp lại giấy chứng nhận do bị mất.</p>
   <dl class="bon-phan">
     <div><dt>Hồ sơ đủ điều kiện</dt><dd>Dùng <b>/soan-van-ban</b>. Ra BC gửi Phó Giám đốc, TB gửi UBND xã, PC gửi cơ quan thuế.</dd></div>
     <div><dt>Hồ sơ phải trả lại</dt><dd>Dùng <b>/soan-tra-lai</b>. Ra một thông báo gửi người dân, theo đúng dạng trả lại.</dd></div>
+    <div><dt>Mất giấy chứng nhận</dt><dd>Dùng <b>/soan-mat-gcn</b>. Ra 3 file: CV đề nghị xã niêm yết 15 ngày, BC (cán bộ thẩm định ký), QD hủy và cấp lại. BC, QD chỉ trình ký sau khi xã gửi kết quả niêm yết không có phản ánh. Hồ sơ để trong <code>hs chuyển\mất giấy chứng nhận</code>.</dd></div>
     <div><dt>Người ký</dt><dd>Mọi văn bản: KT. Giám đốc — Phó Giám đốc Tạ Khắc Minh. Không cần gõ.</dd></div>
     <div><dt>Cán bộ</dt><dd>Chỉ Báo cáo có dòng cán bộ hợp đồng: gõ “cán bộ Hải Yến” hoặc “cán bộ Thái”.</dd></div>
   </dl>
@@ -383,14 +384,13 @@ td:last-child, th:last-child { padding-right: 0; }
     <tr><td>Đất sử dụng sai mục đích, phải xử lý vi phạm trước khi chuyển quyền.</td><td><span class="ten">trả lại vi phạm</span></td><td>—</td></tr>
     <tr><td>Nhiều người chung thửa, thiếu văn bản cử người đại diện giữ GCN.</td><td><span class="ten">trả lại đồng sử dụng</span></td><td>—</td></tr>
     <tr><td>GCN cấp không đúng quy định — <b>công văn xin ý kiến UBND xã</b>, không gửi người dân.</td><td><span class="ten">trả lại GCN cấp sai</span></td><td>ngày tiếp nhận hồ sơ</td></tr>
-    <tr><td>Mất giấy chứng nhận, đề nghị cấp lại — <b>ra đủ 3 văn bản</b>, không phải trả lại hồ sơ.</td><td><span class="ten">mất giấy chứng nhận</span></td><td>mã hồ sơ; số seri GCN mới nếu đã có</td></tr>
   </tbody>
 </table>
 </div>
-<p class="chu-thich">Mọi dạng ra một file: TB-TL (thông báo gửi người đề nghị), riêng GCN cấp sai ra CV (công văn gửi UBND xã). Thông báo trả lại không có dòng cán bộ — không cần gõ tên cán bộ. Riêng mất giấy chứng nhận ra 3 file: CV (đề nghị xã niêm yết 15 ngày), BC (cán bộ thẩm định ký) và QD. BC, QD chỉ trình ký sau khi xã gửi kết quả niêm yết không có phản ánh.</p>
+<p class="chu-thich">Mọi dạng ra một file: TB-TL (thông báo gửi người đề nghị), riêng GCN cấp sai ra CV (công văn gửi UBND xã). Thông báo trả lại không có dòng cán bộ — không cần gõ tên cán bộ.</p>
 
 <div class="canh-bao">
-  <p><b>Quên chữ “trả lại” thì Claude không chọn mẫu trả lại.</b> Gõ “theo mẫu chậm lũ” sẽ bị hỏi lại; gõ “theo mẫu cấp đổi” sẽ ra bộ BC-TB-PC cấp đổi chứ không phải thông báo trả lại. Luôn gõ đủ: “trả lại chậm lũ”, “trả lại cấp đổi”. Riêng “mất giấy chứng nhận” không cần chữ “trả lại”.</p>
+  <p><b>Quên chữ “trả lại” thì Claude không chọn mẫu trả lại.</b> Gõ “theo mẫu chậm lũ” sẽ bị hỏi lại; gõ “theo mẫu cấp đổi” sẽ ra bộ BC-TB-PC cấp đổi chứ không phải thông báo trả lại. Luôn gõ đủ: “trả lại chậm lũ”, “trả lại cấp đổi”.</p>
 </div>
 
 <h2 id="nhieu-ho-so">5. Nhiều hồ sơ cùng lúc</h2>
@@ -495,6 +495,7 @@ td:last-child, th:last-child { padding-right: 0; }
   <tbody>
     <tr><td>Soạn BC-TB-PC một hồ sơ</td><td>/soan-van-ban Soạn bộ văn bản cho file <span class="o">đường dẫn file PDF</span> theo mẫu <span class="o">tên mẫu</span>, cán bộ <span class="o">Hải Yến hoặc Thái</span>. Mã hồ sơ <span class="o">mã</span>, nhận ngày <span class="o">ngày</span>. Lưu kết quả vào <span class="o">thư mục</span>.</td></tr>
     <tr><td>Soạn trả lại một hồ sơ</td><td>/soan-tra-lai Soạn thông báo cho file <span class="o">đường dẫn file PDF</span> theo dạng <span class="o">trả lại …</span>. Mã hồ sơ <span class="o">mã</span>. Lưu kết quả vào <span class="o">thư mục</span>.</td></tr>
+    <tr><td>Hồ sơ mất giấy chứng nhận</td><td>/soan-mat-gcn Soạn bộ văn bản mất giấy chứng nhận cho file <span class="o">đường dẫn file PDF</span>. Mã hồ sơ <span class="o">mã</span>.</td></tr>
     <tr><td>Nhiều hồ sơ, kể từng file</td><td>/soan-van-ban Soạn văn bản cho các hồ sơ trong thư mục <span class="o">đường dẫn thư mục</span>, cán bộ <span class="o">tên</span>: – <span class="o">file 1</span>: <span class="o">tên mẫu</span> – <span class="o">file 2</span>: <span class="o">tên mẫu</span>.</td></tr>
     <tr><td>Lô đã xếp thư mục theo mẫu</td><td>/soan-van-ban Soạn văn bản cho <span class="o">đường dẫn thư mục hs chuyển</span> theo tên thư mục, cán bộ <span class="o">tên</span>.<br>/soan-tra-lai Soạn thông báo cho <span class="o">đường dẫn thư mục hs trả lại</span> theo tên thư mục.</td></tr>
     <tr><td>Chưa biết dùng mẫu nào</td><td>Xem giúp hồ sơ <span class="o">đường dẫn file PDF</span> hợp với mẫu BC-TB-PC nào. Chưa soạn.</td></tr>
