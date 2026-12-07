@@ -1,7 +1,7 @@
 {
   "_ghi_chu": "Ánh xạ từ rổ dữ liệu của skill phan-loai-ho-so-dat-dai sang bộ văn bản đầu ra. Sửa file này khi bổ sung mẫu mới; không cần sửa SKILL.md.",
   "_phien_ban": 3,
-  "_cap_nhat": "2026-09-15",
+  "_cap_nhat": "2026-12-06",
   "_ten_goi_khac": "Tên cán bộ quen gọi, để lam_ngay.js --bo-mau nhận ra. Tên rổ trong ro_dung_bo_mau cũng tự được nhận, không cần chép vào đây. Tên gọi thiếu ý (\"cấp đổi\", \"tách thửa\", \"tặng cho\", \"thừa kế\") cố ý khớp nhiều bộ mẫu để script hỏi lại. Bảng tên gọi trong HUONG_DAN_CAN_BO lấy từ đây — sửa ở đây thì sửa cả bảng đó.",
   "_tra_lai": "DANH MỤC TRẢ LẠI HỒ SƠ = các bộ mẫu có \"nhom\": \"tra-lai\" (skill soan-tra-lai). Mỗi dạng một văn bản gửi người đề nghị (riêng GCN cấp sai là công văn xin ý kiến UBND xã). Tên gọi LUÔN bắt đầu bằng \"trả lại\" — lam_ngay.js chỉ chọn mẫu trả lại khi có chữ đó, và chỉ chọn bộ BC-TB-PC khi không có. Lý do trả lại là quyết định của cán bộ, không suy ra từ bản scan: người dùng không nói dạng thì hỏi, không đoán. Bản gốc (văn bản tổ Hưng Đạo gửi 27/10/2026) ở assets/nguon_da_ky/<mã dạng>/.",
   "_phieu": "DANH MỤC PHIẾU = các bộ mẫu có \"nhom\": \"phieu\": câu văn cố định như mẫu trả lại (khung không có du_kien), nhưng gọi không cần chữ \"trả lại\". Bảng số liệu là một dòng dữ liệu, mỗi ô một mảng: mỗi phần tử một dòng thửa.",
@@ -269,6 +269,71 @@
         }
       ]
     },
+    "dinh-chinh-trang-4": {
+      "ten": "Đính chính hoặc thay đổi thông tin người sử dụng đất, ghi lên trang 4 GCN cũ",
+      "ten_thu_muc": "Đính chính trang 4",
+      "ten_goi_khac": [
+        "đính chính trang 4",
+        "đính chính",
+        "thay đổi thông tin trang 4",
+        "thay đổi thông tin",
+        "biến động thông tin cá nhân",
+        "TDTT"
+      ],
+      "nguon_goc": "D:\\Draft\\Quốc Oai\\A Đạt -\\Mẫu mới\\TDTT 261021-0007 (bản ký 27/10/2026)",
+      "van_ban": [
+        {
+          "ma": "BC",
+          "ten": "Báo cáo thẩm tra và đề xuất đính chính",
+          "mau": "mau/dinh-chinh-trang-4/BC-tham-tra.docx",
+          "gui": "Phó Giám đốc"
+        },
+        {
+          "ma": "TB",
+          "ten": "Thông báo cập nhật hồ sơ địa chính",
+          "mau": "mau/dinh-chinh-trang-4/TB-cap-nhat.docx",
+          "gui": "UBND xã"
+        },
+        {
+          "ma": "PC",
+          "ten": "Phiếu chuyển thông tin xác định nghĩa vụ tài chính",
+          "mau": "mau/chung/PC-nghia-vu-tai-chinh.docx",
+          "gui": "Cơ quan thuế"
+        }
+      ]
+    },
+    "dinh-chinh-cap-doi": {
+      "ten": "Đính chính hoặc thay đổi thông tin, thu hồi GCN cũ và cấp đổi GCN mới cho cùng chủ",
+      "ten_thu_muc": "Đính chính cấp đổi",
+      "ten_goi_khac": [
+        "đính chính cấp đổi",
+        "đính chính",
+        "thay đổi thông tin cấp đổi",
+        "thay đổi thông tin",
+        "biến động thông tin cá nhân"
+      ],
+      "nguon_goc": "D:\\Draft\\Quốc Oai\\A Đạt -\\Mẫu mới\\Đính chính cấp đổi 260908-0032 (BC ký 15/09/2026; TB lấy khung, bản ký ghi sai số GCN nên sửa lại)",
+      "van_ban": [
+        {
+          "ma": "BC",
+          "ten": "Báo cáo thẩm tra và đề xuất đính chính, cấp đổi",
+          "mau": "mau/dinh-chinh-cap-doi/BC-tham-tra.docx",
+          "gui": "Phó Giám đốc"
+        },
+        {
+          "ma": "TB",
+          "ten": "Thông báo cập nhật hồ sơ địa chính",
+          "mau": "mau/dinh-chinh-cap-doi/TB-cap-nhat.docx",
+          "gui": "UBND xã"
+        },
+        {
+          "ma": "PC",
+          "ten": "Phiếu chuyển thông tin xác định nghĩa vụ tài chính",
+          "mau": "mau/chung/PC-nghia-vu-tai-chinh.docx",
+          "gui": "Cơ quan thuế"
+        }
+      ]
+    },
     "tra-lai-cham-lu": {
       "nhom": "tra-lai",
       "ten": "Trả lại — tách thửa vướng quy hoạch phòng, chống lũ và đê điều (sông Đáy)",
@@ -413,16 +478,22 @@
       "bo_mau": "hop-thua"
     },
     "Đính chính": {
-      "bo_mau": "CHUA_CO_MAU",
-      "ghi_chu": "Người dùng sẽ bổ sung mẫu sau (xác nhận 08/09/2026). Gặp rổ này thì dừng và báo, không lấy mẫu rổ khác dùng tạm."
+      "bo_mau": "CAN_HOI_NHANH",
+      "ghi_chu": "Rổ cha — đọc đơn đăng ký biến động: chỉ ghi lên trang 4 GCN cũ thì 'Đính chính - Trang 4', có thu hồi GCN cũ và cấp GCN mới thì 'Đính chính - Cấp đổi'."
+    },
+    "Đính chính - Trang 4": {
+      "bo_mau": "dinh-chinh-trang-4"
+    },
+    "Đính chính - Cấp đổi": {
+      "bo_mau": "dinh-chinh-cap-doi"
     },
     "Thế chấp / Giải chấp": {
       "bo_mau": "CHUA_CO_MAU",
       "ghi_chu": "Người dùng sẽ bổ sung mẫu sau (xác nhận 08/09/2026). Gặp rổ này thì dừng và báo, không lấy mẫu rổ khác dùng tạm."
     },
     "Biến động thông tin cá nhân": {
-      "bo_mau": "CHUA_CO_MAU",
-      "ghi_chu": "Người dùng sẽ bổ sung mẫu sau (xác nhận 08/09/2026). Gặp rổ này thì dừng và báo, không lấy mẫu rổ khác dùng tạm."
+      "bo_mau": "CAN_HOI_NHANH",
+      "ghi_chu": "Dùng chung bộ mẫu đính chính, ghi dinh_chinh.loai = \"thay đổi\" (câu ra \"… thay đổi thành …\"). Ghi trang 4 thì 'Đính chính - Trang 4', cấp GCN mới thì 'Đính chính - Cấp đổi'."
     },
     "Chuyển nhượng quyền sử dụng đất": {
       "bo_mau": "CAN_HOI_NHANH",
@@ -461,8 +532,11 @@
       "giao-dich-trang-4",
       "giao-dich-cap-doi",
       "tach-thua-phat-sinh-chu",
-      "tach-thua-phan-chia-chung"
+      "tach-thua-phan-chia-chung",
+      "dinh-chinh-trang-4",
+      "dinh-chinh-cap-doi"
     ],
+    "_dinh_chinh": "Đính chính không chuyển quyền nhưng tổ vẫn lập Phiếu chuyển theo mẫu chung (yêu cầu người dùng 06/12/2026): người là chủ GCN, giá trị hợp đồng 0, giấy tờ kèm theo là đơn đăng ký biến động.",
     "nhieu_phieu_chuyen": {
       "tach-thua-phat-sinh-chu": "MỘT phiếu cho mỗi thửa nhận theo hợp đồng; nhiều người cùng nhận một thửa (vợ chồng) chung một phiếu vì họ kê khai chung một tờ khai. Người giữ lại phần còn lại không có phiếu.",
       "tach-thua-phan-chia-chung": "MỘT phiếu cho mỗi người nhận. Khai bằng \"lap_lai\": \"cac_ben_nhan\" trong bo_mau; mỗi phần tử của mảng cac_ben_nhan trong ho_so.json sinh ra một phiếu. Thiếu mảng đó thì tao_bo_van_ban.js báo thiếu chứ KHÔNG lặng lẽ sinh một phiếu — thiếu một phiếu là hồ sơ tắc ở cơ quan thuế mà nhìn thư mục kết quả vẫn thấy 'có PC rồi'."

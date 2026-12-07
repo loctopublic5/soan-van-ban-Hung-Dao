@@ -24,7 +24,7 @@ Với `Tách thửa đất`, câu phải trả lời là có phát sinh chủ s�
 
 ### `CHUA_CO_MAU` — chưa có mẫu cho rổ này
 
-Hiện là `Đính chính`, `Thế chấp / Giải chấp`, `Biến động thông tin cá nhân`.
+Hiện là `Thế chấp / Giải chấp`. (`Đính chính`, `Biến động thông tin cá nhân` có mẫu từ 06/12/2026 — bộ `dinh-chinh-trang-4`, `dinh-chinh-cap-doi`.)
 
 Nói rõ với người dùng và đề nghị họ cung cấp một văn bản đã ký để làm mẫu (xem
 [`lam-mau-moi.md`](lam-mau-moi.md)). **Không lấy mẫu của rổ khác dùng tạm** — thể thức

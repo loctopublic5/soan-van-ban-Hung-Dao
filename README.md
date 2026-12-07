@@ -31,7 +31,7 @@ Một plugin, ba skill (văn bản trả lời CCTT đã tách sang plugin `vpdk
 
 | Skill | Gọi | Làm gì |
 |---|---|---|
-| `soan-van-ban` | `/soan-van-ban`, "soạn báo cáo / thông báo / phiếu chuyển…" | bộ BC-TB-PC trình ký (7 bộ mẫu) |
+| `soan-van-ban` | `/soan-van-ban`, "soạn báo cáo / thông báo / phiếu chuyển…" | bộ BC-TB-PC trình ký (9 bộ mẫu) |
 | `soan-tra-lai` | `/soan-tra-lai`, "trả lại hồ sơ…" | thông báo trả lại hồ sơ (10 dạng), tên gọi luôn "trả lại <dạng>" |
 | `soan-mat-gcn` | `/soan-mat-gcn`, "mất giấy chứng nhận…" | bộ 3 văn bản cấp lại GCN do mất (CV, BC, QD) |
 
@@ -94,7 +94,7 @@ vpdk-adat\
     ├── nguon_bien.json            ← biến nào thuộc tầng nào (bản máy đọc của bien-so.md)
     ├── cau_hinh_chi_nhanh.json    ← người ký, cán bộ (danh sách cán bộ hợp đồng), cơ quan thuế — SỬA KHI ĐỔI
     ├── cong_thuc_cau.json         ← lưu ý chung cho ô tự viết câu + khuôn viết tay
-    └── mau\                       ← 7 bộ BC-TB-PC (17 file) + 2 phiếu PTK + 10 dạng trả lại + bộ mất GCN (tra-lai-*\)
+    └── mau\                       ← 9 bộ BC-TB-PC (21 file) + 2 phiếu PTK + 10 dạng trả lại + bộ mất GCN (tra-lai-*\)
         ├── chung\                 ← PC phiếu chuyển thuế, dùng chung nhiều rổ
         ├── giao-dich-trang-4\     ← chuyển nhượng / tặng cho / thừa kế, ghi trang 4
         ├── giao-dich-cap-doi\     ← ba loại trên nhưng cấp GCN mới
@@ -103,6 +103,8 @@ vpdk-adat\
         ├── tach-thua-phat-sinh-chu\   ← tách thửa kèm tặng cho hoặc chuyển nhượng
         ├── tach-thua-phan-chia-chung\ ← tách thửa chia tài sản chung, mỗi người một PC
         ├── hop-thua\
+        ├── dinh-chinh-trang-4\      ← đính chính / thay đổi thông tin người sử dụng đất, ghi trang 4
+        ├── dinh-chinh-cap-doi\      ← như trên, thu hồi GCN cũ và cấp GCN mới
         ├── phieu-tach-thua\         ← phiếu xác nhận cập nhật CSDL (PTK); ra kèm 3 bộ tách thửa, gọi riêng được
         └── phieu-hop-thua\          ← phiếu PTK hợp thửa; ra kèm bộ hợp thửa, gọi riêng được
 ```
@@ -116,7 +118,7 @@ cần chạy lại lệnh cũ trên văn bản mới.
 `ghep_cau.js` ghép ra các ô câu theo lối văn bản đã ký. Mỗi công thức ghép là một dòng
 `R('ten_o', [bộ mẫu], hàm)` trong file đó; thêm mẫu mới thì thêm công thức cho các ô của nó.
 Kiểm một công thức bằng cách ghép từ dữ kiện của chính hồ sơ đã ký rồi so với bản ký — cả
-7 bộ mẫu đã qua bước này. Xem thử: `node scripts/ghep_cau.js --du-lieu ho_so.json`.
+9 bộ mẫu đã qua bước này. Xem thử: `node scripts/ghep_cau.js --du-lieu ho_so.json`.
 Từ 15/09/2026 cả 7 bộ mẫu không còn ô nào viết tay, và khung `du_kien` sinh theo từng bộ
 mẫu (`khungDuKien(tenBoMau)`): chỉ gồm những mục mẫu đó dùng, kèm lời dặn riêng. Thêm mẫu
 mới thì thêm công thức cho các ô của nó **và** lời dặn trong `khungDuKien`.

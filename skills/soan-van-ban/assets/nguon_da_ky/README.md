@@ -53,3 +53,32 @@ thật của hồ sơ chỉ giữ trên máy người bảo trì (khai trong `.g
 Bảng thay nằm trong `assets/mau/tra-lai-mat-gcn/`: `bang_thay_CV.json` với `CV-goc.docx` ra
 `CV-niem-yet.docx`, `bang_thay_BC.json` với `BC-goc.docx` ra `BC-tham-tra.docx`,
 `bang_thay_QD.json` với `QD-nguon-da-cat.docx` ra `QD-huy-cap-lai.docx`.
+
+## dinh-chinh-trang-4, dinh-chinh-cap-doi
+
+Bản gốc ở `D:\Draft\Quốc Oai\A Đạt -\Mẫu mới\` (06/12/2026): thư mục `TDTT 261021-0007` cho trang 4,
+`Đính chính cấp đổi 260908-0032` cho cấp đổi. Cũng **không nằm trong git** (dữ liệu thật), như mục trên.
+
+| File | Là gì |
+|---|---|
+| `BC-goc.docx` | Báo cáo đã ký, nguồn thẳng của mẫu BC |
+| `TB-goc.docx` | Thông báo đã ký. Tiêu đề còn "SỞ TÀI NGUYÊN VÀ MÔI TRƯỜNG HÀ NỘI / VĂN PHÒNG ĐĂNG KÝ ĐẤT ĐAI" |
+| `TB-nguon.docx` | bản trên đã đổi tiêu đề thành "VĂN PHÒNG ĐĂNG KÝ ĐẤT ĐAI HÀ NỘI / CHI NHÁNH VPĐKĐĐ QUỐC OAI" bằng `../sua_tieu_de_tb.json` — nguồn của mẫu TB |
+
+Đổi tiêu đề phải làm trên bản nguồn chứ không gộp vào `bang_thay_TB.json`: chữ mới chứa "VĂN PHÒNG
+ĐĂNG KÝ ĐẤT ĐAI", khoá đó nằm trong bảng thay thì `kiem_tra_mau.js` báo sót ở mọi mẫu cùng thư mục.
+
+TB cấp đổi đã ký điền **tên chủ vào chỗ số GCN** và thiếu câu đính chính, số GCN mới: bảng thay sửa
+chỗ số GCN, rồi chèn hai đoạn (`@sau`) — câu đính chính và câu thu hồi, cấp mới. Người ký đổi từ
+Giám đốc sang KT. Giám đốc – Phó Giám đốc theo cấu hình hiện hành.
+
+Sinh lại mẫu (chạy trong `skills/soan-van-ban/`, `<bo>` là một trong hai bộ):
+
+```bash
+node scripts/tao_mau.js --vao assets/nguon_da_ky/<bo>/TB-goc.docx --bang assets/nguon_da_ky/sua_tieu_de_tb.json \
+  --ra assets/nguon_da_ky/<bo>/TB-nguon.docx
+node scripts/tao_mau.js --vao assets/nguon_da_ky/<bo>/BC-goc.docx --bang assets/mau/<bo>/bang_thay_BC.json \
+  --ra assets/mau/<bo>/BC-tham-tra.docx
+node scripts/tao_mau.js --vao assets/nguon_da_ky/<bo>/TB-nguon.docx --bang assets/mau/<bo>/bang_thay_TB.json \
+  --ra assets/mau/<bo>/TB-cap-nhat.docx
+```

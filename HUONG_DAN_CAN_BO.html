@@ -326,6 +326,16 @@ td:last-child, th:last-child { padding-right: 0; }
       <td><span class="ma">BC · TB · PTK</span></td>
     </tr>
     <tr>
+      <td><b>Đính chính</b> thông tin người sử dụng đất in sai trên GCN, hoặc <b>thay đổi thông tin</b> (đổi căn cước, năm sinh…), <b>ghi lên trang 4</b> GCN cũ.</td>
+      <td><span class="ten">đính chính trang 4</span><span class="ten">thay đổi thông tin trang 4</span></td>
+      <td><span class="ma">BC · TB · PC</span></td>
+    </tr>
+    <tr>
+      <td>Đính chính hoặc thay đổi thông tin, rồi <b>thu hồi GCN cũ, cấp GCN mới</b> cho cùng chủ.</td>
+      <td><span class="ten">đính chính cấp đổi</span><span class="ten">thay đổi thông tin cấp đổi</span></td>
+      <td><span class="ma">BC · TB · PC</span></td>
+    </tr>
+    <tr>
       <td>Phiếu xác nhận cập nhật cơ sở dữ liệu địa chính khi <b>thẩm tra phương án tách thửa</b>, trước khi các bên lập hợp đồng. Bộ tách thửa đã ra kèm phiếu này; chỉ gọi riêng khi cần mỗi phiếu.</td>
       <td><span class="ten">phiếu tách thửa</span></td>
       <td><span class="ma">PTK</span></td>
@@ -344,7 +354,8 @@ td:last-child, th:last-child { padding-right: 0; }
 <ul>
   <li><b>Trang 4 hay cấp đổi?</b> Xem đơn đăng ký biến động. Đơn có đề nghị cấp GCN mới thì dùng mẫu cấp đổi, không có thì dùng mẫu trang 4.</li>
   <li><b>Tách thửa tặng cho hay phân chia tài sản chung?</b> Có hợp đồng tặng cho hoặc chuyển nhượng sang người khác thì dùng mẫu tách thửa tặng cho (hoặc chuyển nhượng). Có Văn bản thỏa thuận phân chia tài sản chung và các đồng sở hữu cũ tự đứng tên phần của mình thì dùng mẫu phân chia tài sản chung.</li>
-  <li><b>Chưa có mẫu:</b> đính chính, thế chấp / giải chấp, biến động thông tin cá nhân. Claude sẽ dừng và báo, không lấy mẫu khác dùng tạm.</li>
+  <li><b>Đính chính hay thay đổi thông tin?</b> GCN in sai so với giấy tờ thì là đính chính; người sử dụng đổi giấy tờ, năm sinh… thì là thay đổi thông tin. Cả hai dùng chung mẫu đính chính — nói rõ một trong hai để câu ra đúng “do có sai sót được đính chính thành” hay “thay đổi thành”.</li>
+  <li><b>Chưa có mẫu:</b> thế chấp / giải chấp. Claude sẽ dừng và báo, không lấy mẫu khác dùng tạm.</li>
 </ul>
 
 <h2 id="tra-lai">4. Soạn thông báo trả lại — lệnh /soan-tra-lai</h2>

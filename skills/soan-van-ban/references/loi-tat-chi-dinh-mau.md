@@ -25,7 +25,7 @@ Script in ra cả hai ứng viên và dừng — đưa đúng hai dòng đó cho
 Truyền nguyên văn tên người dùng gõ vào `--bo-mau` — script nhận cả mã, tên gọi quen
 ("tặng cho trang 4", "chuyển nhượng cấp đổi", "tách thửa không phát sinh chủ") lẫn tên rổ
 skill phân loại in ra ("Tặng cho - Trang 4"); danh sách ở `ten_goi_khac` trong
-`ban_do_ro_mau.json`. Loại chưa có mẫu (đính chính, thế chấp…) thì script nói thẳng là
+`ban_do_ro_mau.json`. Loại chưa có mẫu (thế chấp…) thì script nói thẳng là
 chưa có mẫu: dừng và báo, không lấy mẫu khác dùng tạm.
 
 Xem có những bộ mẫu nào: `node scripts/lam_ngay.js --bo-mau ?`

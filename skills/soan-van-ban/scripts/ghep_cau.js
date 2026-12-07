@@ -41,7 +41,9 @@ const CO_PC = ['giao-dich-trang-4', 'giao-dich-cap-doi', ...TACH];
 const CHUYEN_CA_THUA = ['giao-dich-trang-4', 'giao-dich-cap-doi'];
 // Hợp thửa có NHIỀU thửa gốc và nhiều GCN cũ ("thửa đất số 122, 254"; "AA …; AA …"), nên
 // các ô suy từ một thửa gốc, một GCN cũ không dùng cho nó — để viết tay như trước.
-const MOT_THUA_GOC = ['giao-dich-trang-4', 'giao-dich-cap-doi', 'cap-doi-gcn', 'tach-thua-khong-doi-chu', ...TACH];
+// Đính chính / thay đổi thông tin người sử dụng đất: ghi lên trang 4, hoặc thu hồi và cấp đổi GCN.
+const DC = ['dinh-chinh-trang-4', 'dinh-chinh-cap-doi'];
+const MOT_THUA_GOC = ['giao-dich-trang-4', 'giao-dich-cap-doi', 'cap-doi-gcn', 'tach-thua-khong-doi-chu', ...TACH, ...DC];
 
 /** Chỗ lối viết giữa các mẫu khác nhau mà gọt mép không tự lo được. */
 const KIEU = {
@@ -170,6 +172,7 @@ function chuanDuKien(dk, tenBoMau) {
     gcn_cu: { ...(dk.gcn_cu || {}), so: (Array.isArray(soCu) ? soCu : String(soCu || '').split(/[;,]/)).map(seri).filter(Boolean) },
     thua_cu: dk.thua_cu || {},
     ban_ve: dk.ban_ve || {},
+    dinh_chinh: dk.dinh_chinh || {},
   };
 }
 
@@ -270,13 +273,13 @@ R('thua_cu_so_to', ['giao-dich-cap-doi'], (c) => (c.tc.so ? `thửa đất số 
 R('muc_dich_su_dung', M, (c) => (Array.isArray(c.tc.muc_dich) ? hoaDau(chuoiNhieuLoai(c.tc.muc_dich)) : (c.tc.muc_dich ? doiDonViM2(c.tc.muc_dich) : undefined)));
 R('thoi_han_su_dung', M, (c) => c.tc.thoi_han || undefined);
 // Mẫu có một phiếu chuyển: ô này nằm trên phiếu, tức là hình thức của người NHẬN — ghép ở phần phiếu.
-R('hinh_thuc_su_dung', ['cap-doi-gcn', 'tach-thua-khong-doi-chu', ...TACH], (c) => c.tc.hinh_thuc || undefined);
+R('hinh_thuc_su_dung', ['cap-doi-gcn', 'tach-thua-khong-doi-chu', ...TACH, ...DC], (c) => c.tc.hinh_thuc || undefined);
 R('dia_chi_cu', M, (c) => (c.tc.dia_chi ? boThon(c.tc.dia_chi) : undefined));
 R('dia_chi_cu_day_du', M, (c) => (c.tc.dia_chi ? chuanTP(c.tc.dia_chi) : undefined));
 // "- Địa chỉ thửa đất: {{ô}}" trên GCN MỚI. Chỉ lấy khi địa chỉ trên GCN cũ đã mang tên xã
 // hiện nay (GCN cấp sau sáp nhập); GCN còn địa danh cũ thì để «CẦN ĐIỀN» cho cán bộ tra —
 // ghép thôn cũ với xã mới là đoán.
-R('dia_chi_moi', ['giao-dich-cap-doi', 'cap-doi-gcn', 'hop-thua'], (c) => {
+R('dia_chi_moi', ['giao-dich-cap-doi', 'cap-doi-gcn', 'hop-thua', 'dinh-chinh-cap-doi'], (c) => {
   const dc = String((c.tenBoMau === 'hop-thua' && (c.dk.thua_goc || [])[0] && c.dk.thua_goc[0].dia_chi) || c.tc.dia_chi || '').trim();
   const xa = String(c.tc.xa_hien_nay || '').replace(/^(xã|phường|thị trấn)\s+/iu, '').trim();
   if (!dc || !xa || !boDau(dc).includes(boDau(xa)) || /huyen/.test(boDau(dc))) return undefined;
@@ -394,6 +397,51 @@ R('cau_thanh_vien_ho', CD, (c) => {
   const noiDs = mo.length <= 1 ? mo.join('') : `${mo.slice(0, -1).join('; ')} và ${mo[mo.length - 1]}`;
   return `(là đại diện cho các thành viên có chung quyền sử dụng đất của hộ gia đình gồm: ${noiDs})`;
 });
+
+/* ---- Đính chính / thay đổi thông tin người sử dụng đất ----
+ * du_kien.dinh_chinh = { loai: "sai sót" | "thay đổi", ngay_don, noi_dung: [{ tren_gcn, dung }] }.
+ * Người trong du_kien.nguoi ghi theo thông tin ĐÚNG (giấy tờ mới) — phiếu chuyển lấy từ đó. */
+const thayDoi = (c) => /thay doi/.test(boDau(c.dk.dinh_chinh.loai));
+// Bản đã ký: "Ông A, CCCD số xx079xxxxxx do có sai sót được đính chính thành ông A, CCCD số 0xx079xxxxxx."
+// Thay đổi (không phải sai sót): "Bà B, sinh năm 1972, CCCD số … thay đổi thành bà B, sinh năm 1976, CCCD số …".
+R('cau_noi_dung_dinh_chinh', DC, (c) => {
+  const ds = [].concat(c.dk.dinh_chinh.noi_dung || []).filter((x) => x && (coChu(x.tren_gcn) || coChu(x.dung)));
+  if (!ds.length) return undefined;
+  const noi = thayDoi(c) ? 'thay đổi thành' : 'do có sai sót được đính chính thành';
+  const bo = (v) => String(v || '').trim().replace(/\.$/, '');
+  return ds.map((x) => `${hoaDau(c.can(bo(x.tren_gcn), 'thông tin ghi trên GCN'))} ${noi} ${c.can(bo(x.dung), 'thông tin đúng')}.`).join(' ');
+});
+R('viec_dinh_chinh', DC, (c) => (thayDoi(c) ? 'thay đổi thông tin người sử dụng đất' : 'đính chính thông tin trên Giấy chứng nhận'));
+R('ngay_don', DC, (c) => (coChu(c.dk.dinh_chinh.ngay_don) ? ngay(c.dk.dinh_chinh.ngay_don) : undefined));
+R('dia_chi_nguoi_su_dung', DC, (c) => (c.chuCu.length
+  ? c.can(String(c.nguoi(c.chuCu[0]).dia_chi || '').trim().replace(/\.$/, ''), 'địa chỉ người sử dụng đất') : undefined));
+R('xa_thua_dat', DC, (c) => (coChu(c.tc.xa_hien_nay) ? `${c.tc.xa_hien_nay.trim()}, thành phố Hà Nội` : undefined));
+R('thua_hien_tai_so', DC, (c) => c.soHienTai || undefined);
+R('thua_hien_tai_to', DC, (c) => c.toHienTai || undefined);
+R('nguon_goc_su_dung_dat', DC, (c) => c.tc.nguon_goc || undefined);
+// Trang 4: "Ông A là người sử dụng đất tại giấy chứng nhận số … cấp ngày …." — cấp đổi nối tiếp "; với nội dung:".
+R('cau_nguon_goc_su_dung', DC, (c) => {
+  if (!c.chuCu.length) return undefined;
+  const capDoi = c.tenBoMau === 'dinh-chinh-cap-doi';
+  return `${chuCuDayDu(c)} là người sử dụng đất ${capDoi ? 'theo' : 'tại'} ${c.gc.ten_loai || 'Giấy chứng nhận'} số ${c.soGcnCu()} do ${c.can(c.gc.co_quan_cap, 'cơ quan cấp GCN cũ')} cấp ngày ${c.can(ngay(c.gc.ngay_cap), 'ngày cấp GCN cũ')}${capDoi ? '; với nội dung:' : '.'}`;
+});
+// Phiếu chuyển (mẫu chung): không có hợp đồng — người là chủ GCN, thửa là thửa trên GCN.
+const pcDinhChinh = (c) => ({
+  ben_nhan_mo_ta_day_du: c.chuCu.length ? hoaDau(c.moTaNhieu(c.chuCu)) : undefined,
+  so_dien_thoai: c.chuCu.map((m) => String(c.nguoi(m).dien_thoai || '').trim()).find(Boolean),
+  loai_thu_tuc_thue: hoaDau(`${thayDoi(c) ? 'thay đổi thông tin người sử dụng đất' : 'đính chính Giấy chứng nhận'}${c.tenBoMau === 'dinh-chinh-cap-doi' ? ' và cấp đổi Giấy chứng nhận' : ''}`),
+  dien_tich_thua: coChu(c.tc.dien_tich) ? dt(c.tc.dien_tich) : undefined,
+  dien_tich_su_dung_rieng: coChu(c.tc.dien_tich) ? dt(c.tc.dien_tich) : undefined,
+  dien_tich_su_dung_chung: '0',
+  muc_dich_su_dung_pc: c.tc.muc_dich ? mucDichPhieu(c, c.tc) : undefined,
+  gia_tri_theo_hop_dong: '0',
+  doi_tuong_mien_giam: false,
+  giay_to_kem_theo: giayToKemTheo([{ ten: 'Đơn đăng ký biến động đất đai, tài sản gắn liền với đất' }], false),
+});
+for (const k of ['ben_nhan_mo_ta_day_du', 'so_dien_thoai', 'loai_thu_tuc_thue', 'dien_tich_thua', 'dien_tich_su_dung_rieng',
+  'dien_tich_su_dung_chung', 'muc_dich_su_dung_pc', 'gia_tri_theo_hop_dong', 'doi_tuong_mien_giam', 'giay_to_kem_theo']) {
+  R(k, DC, (c) => pcDinhChinh(c)[k]);
+}
 
 /* ---- Ngày lập mảnh trích đo, số vào sổ GCN cũ ---- */
 // "…do Chi nhánh … lập ngày {{ô}} cụ thể:"
@@ -566,7 +614,7 @@ R('cau_ghi_chu_thua_thuoc', '*', (c) => {
   if (c.tenBoMau === 'cap-doi-gcn' && (c.tc.so_moi || c.tc.to_moi)) return `+ Bản đồ cũ: Thửa ${c.tc.so}, tờ ${c.tc.to} thuộc ${c.tc.xa_cu} (cũ).`;
   return `+ Thửa đất thuộc ${c.tc.xa_cu} (cũ).`;
 });
-R('cau_ghi_chu_cap_doi_tu', ['giao-dich-cap-doi', 'cap-doi-gcn'], (c) => (c.gc.so.length && c.gc.co_quan_cap
+R('cau_ghi_chu_cap_doi_tu', ['giao-dich-cap-doi', 'cap-doi-gcn', 'dinh-chinh-cap-doi'], (c) => (c.gc.so.length && c.gc.co_quan_cap
   ? `+ Giấy chứng nhận này được cấp đổi từ Giấy chứng nhận số ${c.soGcnCu()} do ${c.gc.co_quan_cap} cấp ngày ${ngay(c.gc.ngay_cap)}.`
   : undefined));
 
@@ -822,7 +870,7 @@ for (const k of ['ben_nhan_mo_ta_day_du', 'dien_tich_thua', 'dien_tich_su_dung_r
   'muc_dich_su_dung_pc', 'hinh_thuc_su_dung', 'gia_tri_theo_hop_dong', 'doi_tuong_mien_giam', 'giay_to_kem_theo', 'so_dien_thoai']) {
   R(k, ['giao-dich-trang-4', 'giao-dich-cap-doi'], (c) => { const pc = phieuDon(c); return pc && pc[k] !== '' ? pc[k] : undefined; });
 }
-R('dia_chi_thua_cu_va_moi', CO_PC, (c) => {
+R('dia_chi_thua_cu_va_moi', [...CO_PC, ...DC], (c) => {
   if (!c.tc.dia_chi) return undefined;
   const xa = c.tc.xa_hien_nay;
   // Địa chỉ cũ: không có tên xã hiện nay, hoặc còn "huyện" — cấp huyện đã bỏ từ 07/2025, xã
@@ -830,7 +878,7 @@ R('dia_chi_thua_cu_va_moi', CO_PC, (c) => {
   const doi = xa && (!boDau(c.tc.dia_chi).includes(boDau(xa)) || /\bhuyen\b/.test(boDau(c.tc.dia_chi)));
   return `${chuanTP(c.tc.dia_chi).replace(/\.$/, '')}${doi ? ` (nay là ${xa}, thành phố Hà Nội)` : ''}.`;
 });
-R('giay_to_qsd_mo_ta', CO_PC, (c) => (c.gc.so.length ? `Giấy chứng nhận số ${c.soGcnCu()} do ${c.can(c.gc.co_quan_cap, 'cơ quan cấp GCN cũ')} cấp ngày ${c.can(ngay(c.gc.ngay_cap), 'ngày cấp GCN cũ')}.` : undefined));
+R('giay_to_qsd_mo_ta', [...CO_PC, ...DC], (c) => (c.gc.so.length ? `Giấy chứng nhận số ${c.soGcnCu()} do ${c.can(c.gc.co_quan_cap, 'cơ quan cấp GCN cũ')} cấp ngày ${c.can(ngay(c.gc.ngay_cap), 'ngày cấp GCN cũ')}.` : undefined));
 // Bản đã ký: "Nhận chuyển nhượng quyền sử dụng đất" / "Nhận phân chia QSD đất.".
 R('nguon_goc_su_dung_dat', CO_PC, (c) => (c.giaoDich ? `Nhận ${tenViec(c.giaoDich)} quyền sử dụng đất` : undefined));
 R('loai_thu_tuc_thue', CO_PC, (c) => (c.giaoDich ? `Nhận ${tenViec(c.giaoDich)} QSD đất` : undefined));
@@ -910,7 +958,8 @@ function khungDuKien(tenBoMau) {
   if (!co(['hop-thua'])) { delete k.thua_goc; delete k._thua_goc; }
   if (!co(['cap-doi-gcn'])) {
     delete k.thanh_vien_ho; delete k._thanh_vien_ho;
-    delete k.gcn_cu.cap_cho_ho; delete k.thua_cu.ky_hieu_cu;
+    if (!co(DC)) delete k.gcn_cu.cap_cho_ho;
+    delete k.thua_cu.ky_hieu_cu;
     for (const x of ['don_vi_do', 'dien_tich_vlap', 'ly_do_chenh_lech']) delete k.ban_ve[x];
   }
   if (!co(['tach-thua-khong-doi-chu'])) delete k.gcn_cu.so_vao_so;
@@ -920,7 +969,9 @@ function khungDuKien(tenBoMau) {
   // Giao dịch trang 4 / cấp đổi chuyển cả thửa: không có thửa mới, thửa ghi ở thua_cu.
   if (!co([...TACH_HOP, 'cap-doi-gcn'])) { delete k.thua_moi; delete k._thua_moi; }
   // Giao dịch cấp đổi cấp GCN mới mà không có thua_moi để ghi seri: chỗ ghi riêng.
-  if (co(['giao-dich-cap-doi'])) {
+  if (!co(DC)) { delete k.dinh_chinh; delete k._dinh_chinh; delete k.thua_cu.nguon_goc; }
+  if (co(DC)) { delete k.tai_san_rieng; delete k._tai_san_rieng; }
+  if (co(['giao-dich-cap-doi', 'dinh-chinh-cap-doi'])) {
     k.gcn_moi_so = '';
     k._gcn_moi_so = 'số seri trên TỜ GCN MỚI nếu hồ sơ đã có tờ đó — thường là CHƯA có, để rỗng; không bao giờ lấy số GCN cũ.';
   }
@@ -931,6 +982,8 @@ function khungDuKien(tenBoMau) {
     'hop-thua': 'HỢP THỬA: mỗi thửa gốc một phần tử trong thua_goc (mỗi thửa một GCN); thua_moi là MỘT thửa sau hợp (so, to, dien_tich, muc_dich, thoi_han).',
     'cap-doi-gcn': 'CẤP ĐỔI DO ĐO ĐẠC LẠI: thua_cu = thửa theo GCN cũ; thua_moi là MỘT thửa theo mảnh trích đo (so, to, dien_tich mới, muc_dich), chu = người đứng tên GCN mới.',
     'giao-dich-trang-4': 'TRANG 4: chuyển cả thửa — thửa ghi ở thua_cu, không có thua_moi. Bản đồ đã đổi số thì ghi so_moi/to_moi. Vợ chồng cùng nhận: cả hai trong ben_nhan, người sau ghi "quan_he": "vợ" (hoặc "chồng").',
+    'dinh-chinh-trang-4': 'ĐÍNH CHÍNH TRANG 4: ghi nội dung đính chính/thay đổi lên trang 4 GCN cũ, không cấp GCN mới. nguoi ghi theo thông tin ĐÚNG (căn cước mới); thông tin sai/cũ in trên GCN chỉ ghi ở dinh_chinh.noi_dung[].tren_gcn.',
+    'dinh-chinh-cap-doi': 'ĐÍNH CHÍNH CẤP ĐỔI: đính chính rồi thu hồi GCN cũ, cấp GCN mới cho cùng chủ. nguoi ghi theo thông tin ĐÚNG; thông tin sai/cũ chỉ ghi ở dinh_chinh.noi_dung[].tren_gcn. Bản đồ đã đổi số thửa/tờ thì ghi so_moi/to_moi — GCN mới mang số mới.',
     'giao-dich-cap-doi': 'GIAO DỊCH CẤP ĐỔI: chuyển cả thửa — thửa ghi ở thua_cu, không có thua_moi; số thửa, số tờ theo bản đồ mới (Vlap) ghi so_moi/to_moi. Vợ chồng cùng nhận: cả hai trong ben_nhan, người sau ghi "quan_he": "vợ" (hoặc "chồng").',
   }[tenBoMau];
   if (dan) k._rieng_mau_nay = dan;
@@ -950,8 +1003,10 @@ function khungDayDu() {
     _nguoi_de_nghi: 'mã những người đứng tên hồ sơ (chủ cũ + người nhận). KHÔNG ghi người được uỷ quyền nộp hộ.',
     gcn_cu: { so: '', co_quan_cap: '', ngay_cap: '', chu: [], ghi_chu_vlap: null, so_vao_so: '', cap_cho_ho: null },
     _gcn_cu: 'số seri GCN đang có (nhiều tờ thì mảng — đồng sở hữu thường mỗi người một tờ). chu = mã người đứng tên. ghi_chu_vlap = true nếu phần Ghi chú của GCN có dòng "Số tờ bản đồ, số thửa đất được xác định theo bản đồ Vlap", không có thì false. so_vao_so = "Số vào sổ cấp GCN" in ở cuối trang ghi chú (vd. "CH 02623"). cap_cho_ho = true nếu GCN cấp cho "Hộ ông/bà …". Dưới tên chủ có dòng "+ Là tài sản riêng của …" thì ghi vào tai_san_rieng.',
-    thua_cu: { so: '', to: '', dien_tich: '', muc_dich: '', thoi_han: '', hinh_thuc: '', dia_chi: '', xa_hien_nay: '', xa_cu: '', so_moi: '', to_moi: '', ky_hieu_cu: '' },
-    _thua_cu: 'như trên GCN cũ. muc_dich ghi bằng chữ ("Đất ở tại nông thôn"; GCN cũ in ký hiệu "T" thì ghi "Đất ở" và ky_hieu_cu = "T"); nhiều loại đất thì "Đất ở: 511.0 m²; đất trồng cây lâu năm: 639.9 m²". dia_chi chép nguyên văn. xa_hien_nay = xã/phường hiện nay (nơi nhận Thông báo), vd. "xã Kiều Phú". xa_cu = xã cũ trước sáp nhập kèm huyện, lấy ở Ghi chú của GCN ("…thuộc xã Cấn Hữu, huyện Quốc Oai, thành phố Hà Nội (cũ)" hoặc "Địa chỉ thửa đất cũ: xã Cộng Hòa, huyện Quốc Oai, TP Hà Nội") → "xã Cấn Hữu, huyện Quốc Oai, thành phố Hà Nội". so_moi/to_moi chỉ khi bản đồ đổi số.',
+    thua_cu: { so: '', to: '', dien_tich: '', muc_dich: '', thoi_han: '', hinh_thuc: '', nguon_goc: '', dia_chi: '', xa_hien_nay: '', xa_cu: '', so_moi: '', to_moi: '', ky_hieu_cu: '' },
+    _thua_cu: 'như trên GCN cũ. muc_dich ghi bằng chữ ("Đất ở tại nông thôn"; GCN cũ in ký hiệu "T" thì ghi "Đất ở" và ky_hieu_cu = "T"); nhiều loại đất thì "Đất ở: 511.0 m²; đất trồng cây lâu năm: 639.9 m²". dia_chi chép nguyên văn. xa_hien_nay = xã/phường hiện nay (nơi nhận Thông báo), vd. "xã Kiều Phú". xa_cu = xã cũ trước sáp nhập kèm huyện, lấy ở Ghi chú của GCN ("…thuộc xã Cấn Hữu, huyện Quốc Oai, thành phố Hà Nội (cũ)" hoặc "Địa chỉ thửa đất cũ: xã Cộng Hòa, huyện Quốc Oai, TP Hà Nội") → "xã Cấn Hữu, huyện Quốc Oai, thành phố Hà Nội". so_moi/to_moi chỉ khi bản đồ đổi số. nguon_goc = dòng "Nguồn gốc sử dụng" trên GCN, chép nguyên văn (vd. "Công nhận QSDĐ như giao đất có thu tiền sử dụng đất").',
+    dinh_chinh: { loai: '', ngay_don: '', noi_dung: [{ tren_gcn: '', dung: '' }] },
+    _dinh_chinh: 'loai = "sai sót" (GCN in sai so với giấy tờ — đính chính) | "thay đổi" (người sử dụng đổi giấy tờ, năm sinh… — thay đổi thông tin). ngay_don = ngày ghi trên Đơn đăng ký biến động. noi_dung: mỗi người một mục; tren_gcn = thông tin như đang in trên GCN, dung = thông tin đúng theo giấy tờ, cùng một lối viết — vd. tren_gcn "Ông Nguyễn Văn A, CCCD số xx079xxxxxx", dung "ông Nguyễn Văn A, CCCD số 0xx079xxxxxx". Chỉ nêu những thông tin bị sửa và đủ để nhận ra người: tên, năm sinh, số giấy tờ.',
     ban_ve: { ngay_xac_nhan: '', co_quan: '', ngay_lap: '', don_vi_do: '', dien_tich_vlap: '', ly_do_chenh_lech: '' },
     _ban_ve: 'bản vẽ tách thửa/hợp thửa: ngay_xac_nhan, co_quan = ngày và cơ quan xác nhận bản vẽ. ngay_lap = ngày lập mảnh trích đo (chỉnh lý) địa chính. Cấp đổi do đo đạc lại: don_vi_do = đơn vị đo vẽ trích đo; dien_tich_vlap = diện tích thửa theo bản đồ Vlap nếu hồ sơ ghi; ly_do_chenh_lech = lý do diện tích đo lại khác bản đồ Vlap, chép theo đơn/biên bản.',
     thanh_vien_ho: [],
