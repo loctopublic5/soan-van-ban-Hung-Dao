@@ -236,8 +236,10 @@ Trước khi sinh văn bản, script tra hồ sơ với danh sách **trong Node*
 vào ngữ cảnh, chỉ những dòng trùng được in ra (số GCN, ghi chú, cơ quan, ngày nhận). Đừng tự mở
 file Excel đọc. Trùng số GCN, số CCCD/CMND hay nguyên họ tên là dừng, in `NGĂN CHẶN` kèm các dòng
 trùng: báo nguyên các dòng đó cho người dùng và dừng hồ sơ này. **Chỉ ghi
-`"da_kiem_ngan_chan": "<lời người dùng>"` vào `ho_so.json` khi chính người dùng nói đã kiểm, không
+`"da_kiem_ngan_chan": "<lời người dùng> [NC-…]"` vào `ho_so.json` khi chính người dùng nói đã kiểm, không
 phải hồ sơ bị ngăn chặn** — không tự ghi, không suy ra từ việc tên chỉ trùng một phần.
+Phải kèm mã `[NC-…]` in ở đầu **từng** dòng người dùng đã xem; dòng mới thêm vào danh sách sau này có mã khác
+nên vẫn bị chặn.
 
 Script in `! CHƯA TRA NGĂN CHẶN` (chưa có danh sách) hoặc `! DANH SÁCH NGĂN CHẶN CŨ` (tải về quá 24
 giờ) thì lấy danh sách mới bằng Gmail connector, rồi chạy lại đúng lệnh:

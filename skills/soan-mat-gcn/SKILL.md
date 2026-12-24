@@ -60,8 +60,8 @@ Hay sai nhất:
 
 Script tra danh sách ngăn chặn trước khi sinh văn bản, như skill `soan-van-ban` (mục "Danh sách
 ngăn chặn" của nó: thư mục `ngăn chặn`, cách lấy danh sách mới khi chưa có hoặc đã cũ). Gặp
-`NGĂN CHẶN` thì báo nguyên các dòng trùng và dừng; chỉ ghi `da_kiem_ngan_chan` khi chính người dùng
-xác nhận. Hồ sơ mất GCN thường có tên trong trang "DS GCN bị thu hồi" (dòng "niêm yết công khai mất
+`NGĂN CHẶN` thì báo nguyên các dòng trùng và dừng; chỉ ghi `da_kiem_ngan_chan` (lời người dùng, kèm
+mã `[NC-…]` của từng dòng) khi chính người dùng xác nhận. Hồ sơ mất GCN thường có tên trong trang "DS GCN bị thu hồi" (dòng "niêm yết công khai mất
 GCN") — vẫn để người dùng xác nhận, không tự cho qua.
 
 ## Bàn giao

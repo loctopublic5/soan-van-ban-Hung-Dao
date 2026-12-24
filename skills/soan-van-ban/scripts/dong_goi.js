@@ -148,7 +148,7 @@ function kiem(dsFile) {
   }
 
   // Ngăn chặn: bắt sót là hồ sơ bị ngăn chặn vẫn ra văn bản; bắt thừa là "Trịnh Khắc Giản" bị chặn vì "Trịnh Khắc Giả".
-  const { traHoSo, tachTen } = require('./ngan_chan.js');
+  const { traHoSo, tachTen, tenTrongO, chuaGo } = require('./ngan_chan.js');
   const dongNC = (ten, seri = [], giayTo = []) => [{ trang: 't', dong: 1, mo_ta: '', ten, seri, giay_to: giayTo }];
   if (!tachTen('trần văn ất phạm thị bính').includes('phạm thị bính') || tachTen('mai duy dương').length !== 1
     || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giả, thửa 1').length !== 1
@@ -157,29 +157,59 @@ function kiem(dsFile) {
     || traHoSo(dongNC([], [], ['987654321098']), 'CCCD 987654321098').length !== 1
     || traHoSo(dongNC([], [], ['987654321098']), 'SĐT 9876543210981').length
     || traHoSo(dongNC(['trịnh khắc giả']), 'ông Trịnh Khắc Giả Hoa').length
-    || traHoSo(dongNC(['trịnh khắc giả']), 'TRỊNH KHẮC GIẢ\nCăn cước').length !== 1) {
+    || traHoSo(dongNC(['trịnh khắc giả']), 'TRỊNH KHẮC GIẢ\nCăn cước').length !== 1
+    || ['Trịnh Khắc Giả Lương Thị Khác', 'Trịnh Khắc Giả Sinh năm 1970', 'Trịnh Khắc Giả CCCD 1'].some((s) => traHoSo(dongNC(['trịnh khắc giả']), s).length !== 1)
+    || ['ZZ-123456', 'ZZ.123456', 'ZZ 123 456', 'ZZ 0123456'].some((s) => traHoSo(dongNC([], ['ZZ123456']), s).length !== 1)
+    || traHoSo(dongNC([], ['ZZ123456']), 'ZZ 1234567').length || traHoSo(dongNC([], ['Z123456']), 'ZZ 123456').length
+    || traHoSo(dongNC([], [], ['987654321098']), 'CCCD 987 654 321 098').length !== 1
+    || ['Ông Trịnh Khắc Hoà', 'TRỊNH KHẮC HOÀ', 'Trịnh Khắc Hòa - SN 1960', '1. Lương Thị Khác 2. Trịnh Khắc Hoà', 'Lương Thị Khác vợ ông Trịnh Khắc Hoà']
+      .some((o) => traHoSo(dongNC(tenTrongO(o)), 'ông Trịnh Khắc Hòa, thửa 1').length !== 1)
+    || tenTrongO('Lương Thị Khác - thửa đất số 5').includes('thửa đất số') || tenTrongO('Trịnh Văn Sinh').join() !== 'trịnh văn sinh') {
     loi.push('ngan_chan.js không còn khớp đúng số GCN, số giấy tờ, họ tên');
   }
 
   // Kiểm tra pháp lý: chưa ai xác nhận mà ra "đủ điều kiện" là soạn văn bản cho hồ sơ bị chặn.
   const PL = require('./kiem_phap_ly.js');
   for (const [ten, bo] of Object.entries(banDo.bo_mau)) if (bo.nhom !== 'tra-lai' && !PL.BO.thu_tuc[ten]) loi.push(`tieu_chi_phap_ly.json chưa khai thủ tục ${ten}`);
+  for (const n of new Set(Object.values(PL.BO.thu_tuc).flat())) if (!PL.BO.thoi_han[n]) loi.push(`tieu_chi_phap_ly.json chưa có thoi_han cho ${n}`);
+  for (const t of PL.BO.tieu_chi) for (const m of Object.keys(t.can_cu)) if (!PL.BO.van_ban[m]) loi.push(`tieu_chi_phap_ly.json: ${t.ma} dẫn văn bản chưa khai ${m}`);
   const nay = new Date('2026-12-24T03:00:00Z');
+  const traThu = { gcn: ['ZZ 123456'], nguoi: ['Trịnh Khắc Giả', 'bà Lương Hà, 1'] };
   const phieuThu = (them = {}, sua = {}) => {
-    const p = { ...PL.taoKhung('x.pdf', 'giao-dich-trang-4'), ngay_tiep_nhan: '20/12/2026', tra_cuu: 'ZZ 123456 Trịnh Khắc Giả', ...them };
-    p.tieu_chi = p.tieu_chi.map((t) => ({ ...t, ket_qua: 'dat', ly_do: 'x', nguon: ['Cán bộ tra CSDL'], ...sua[t.ma] }));
+    const p = { ...PL.taoKhung('x.pdf', 'giao-dich-trang-4'), ngay_tiep_nhan: '20/12/2026', tra_cuu: traThu, ...them };
+    p.tieu_chi = p.tieu_chi.map((t) => ({ ...t, ket_qua: 'dat', ly_do: 'x', nguon: ['Cán bộ tra CSDL 23/12/2026'], ...sua[t.ma] }));
     return p;
   };
   const dsThu = (dong, gio = 1) => ({ file: 'ds.xlsx', ds: dong, luc: nay - gio * 36e5 });
   const sach = dsThu(dongNC(['lương thị khác']));
   const trungDS = dsThu(dongNC([], ['ZZ123456']));
+  const maDong = traHoSo(trungDS.ds, 'ZZ 123456')[0].ma;
   const ma = (p, ds, luc = nay) => PL.soat(p, ds, luc).ma;
-  if (ma(phieuThu(), sach) !== 0 || ma(phieuThu(), trungDS) !== 3 || ma(phieuThu({ da_kiem_ngan_chan: 'đã kiểm' }), trungDS) !== 0
-    || ma(phieuThu(), null) !== 3 || ma(phieuThu(), dsThu(sach.ds, 25)) !== 3 || ma(phieuThu({ tra_cuu: 'L 123456 Trịnh Khắc Giả' }), sach) !== 3
+  if (ma(phieuThu(), sach) !== 0 || ma(phieuThu(), trungDS) !== 3 || ma(phieuThu({ da_kiem_ngan_chan: 'đã kiểm' }), trungDS) !== 3
+    || ma(phieuThu({ da_kiem_ngan_chan: `đã kiểm ${maDong}` }), trungDS) !== 0 || ma(phieuThu({ da_kiem_ngan_chan: `đã kiểm ${maDong}` }), dsThu(trungDS.ds, 25)) !== 3
+    || chuaGo(traHoSo([...trungDS.ds, ...dongNC(['trịnh khắc giả'])], 'ZZ 123456, Trịnh Khắc Giả'), maDong).length !== 1
+    || ma(phieuThu(), dsThu([{ ...sach.ds[0], ten_ngan: ['lương hà'] }])) !== 3
+    || ma(phieuThu(), dsThu(Object.assign([...sach.ds], { canh_bao: [{ trang: 'T2', chu: 'x' }] }))) !== 3
+    || ma(phieuThu({ da_kiem_ngan_chan: 'đã dò "T2"' }), dsThu(Object.assign([...sach.ds], { canh_bao: [{ trang: 'T2', chu: 'x' }] }))) !== 0
+    || ma(phieuThu(), null) !== 3 || ma(phieuThu(), dsThu(sach.ds, 25)) !== 3 || ma(phieuThu({ tra_cuu: { ...traThu, gcn: ['số vào sổ 12'] } }), sach) !== 3
+    || ma(phieuThu({ tra_cuu: { ...traThu, nguoi: ['Trịnh Khắc Giả'] } }), sach) !== 1 || ma(phieuThu({ ngay_tiep_nhan: '45/13/2026' }), sach) !== 1
+    || ma(phieuThu({ ngay_tiep_nhan: '25/12/2026' }), sach) !== 1 || ma(phieuThu({ ngay_tiep_nhan: '24/07/2026' }), sach) !== 3
+    || ma(phieuThu({}, { nc_ke_bien: { nguon: ['Cán bộ chưa tra 23/12/2026'] } }), sach) !== 1
+    || ma(phieuThu({}, { nc_ke_bien: { nguon: ['CSDL, cán bộ tra 20/12/2026'] } }), sach) !== 3
     || ma(phieuThu({}, { nc_the_chap: { nguon: ['PDF tr. 4'] } }), sach) !== 1
     || !/THẨM QUYỀN/.test(PL.soat(phieuThu({}, { tq_doi_tuong: { ket_qua: 'khong_dat' } }), trungDS, nay).ket_luan)
     || ma(phieuThu(), dsThu(sach.ds, -24 * 70), new Date('2027-03-01T03:00:00Z')) !== 3) {
     loi.push('kiem_phap_ly.js không còn chặn đúng hồ sơ trái thẩm quyền, bị ngăn chặn hay chưa ai xác nhận');
+  }
+
+  // Dừng sớm: trái thẩm quyền thì không bắt điền tiếp; chưa rõ trái thẩm quyền thì ô trống vẫn là lỗi.
+  const trong = (them) => phieuThu({ tra_cuu: { gcn: [], nguoi: [] } }, Object.fromEntries(PL.BO.tieu_chi.map((t) => [t.ma, { ket_qua: '', ly_do: '', nguon: [], ...them[t.ma] }])));
+  const rSom = PL.soat(trong({ tq_doi_tuong: { ket_qua: 'khong_dat', ly_do: 'tổ chức & <x>', nguon: ['PDF tr. 1'] } }), sach, nay);
+  const mauTu = (s) => PL.mauChung(chonBoMau(banDo, s).cac);
+  if (!/THẨM QUYỀN/.test(rSom.ket_luan) || rSom.dong.some((d) => d.ket_qua === 'dat') || ma(trong({}), sach) !== 1
+    || L.kiemTraXML(PL.xmlPhieu(phieuThu(), rSom, 'thừa kế', '24/12/2026')) || mauTu('thừa kế') !== 'giao-dich-cap-doi' || chonBoMau(banDo, 'tách thửa thừa kế').ten !== 'tach-thua-phat-sinh-chu'
+    || mauTu('chuyển nhượng') !== 'giao-dich-cap-doi' || !/^dinh-chinh/.test(mauTu('đính chính')) || mauTu('tách thửa') || mauTu('đổi tên')) {
+    loi.push('kiem_phap_ly.js: dừng sớm, tên thủ tục chung hoặc phiếu in không còn đúng');
   }
 
   // Phiếu PTK ra kèm bộ tách/hợp thửa: cột đất ở, cây lâu năm tách từ mục đích; loại đất khác thì để cán bộ điền.

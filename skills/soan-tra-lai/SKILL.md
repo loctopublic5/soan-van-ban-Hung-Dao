@@ -101,7 +101,7 @@ thêm tầng thư mục.
 
 Script tra danh sách ngăn chặn trước khi sinh văn bản, như skill `soan-van-ban` (mục "Danh sách
 ngăn chặn" của nó: thư mục `ngăn chặn`, cách lấy danh sách mới khi chưa có hoặc đã cũ). Gặp `NGĂN CHẶN` thì báo nguyên các dòng trùng và dừng; chỉ ghi
-`da_kiem_ngan_chan` khi chính người dùng xác nhận.
+`da_kiem_ngan_chan` (lời người dùng, kèm mã `[NC-…]` của từng dòng) khi chính người dùng xác nhận.
 
 ## Bàn giao
 

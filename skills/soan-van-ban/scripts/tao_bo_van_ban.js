@@ -41,7 +41,7 @@ const { execFileSync } = require('child_process');
 const L = require('./docx_lib.js');
 const { tronVaoHoSo } = require('./ghep_cau.js');
 const { ghiSo, khoaHoSo, bam } = require('./so_ho_so.js');
-const { docDanhSach, traHoSo, timDanhSach, THU_MUC } = require('./ngan_chan.js');
+const { docDanhSach, traHoSo, chuaGo, timDanhSach, THU_MUC } = require('./ngan_chan.js');
 const { nguonHoSo } = require('./lam_ngay.js');
 
 /** Số chỗ «CẦN ĐIỀN» còn trong một file đã sinh — đếm thẳng trong file, nên tính cả chỗ
@@ -175,7 +175,7 @@ function main() {
 
   const gocSkill = path.resolve(__dirname, '..');
   const banDo = JSON.parse(fs.readFileSync(path.join(gocSkill, 'assets/ban_do_ro_mau.json'), 'utf8'));
-  let duLieu = JSON.parse(fs.readFileSync(ts['du-lieu'], 'utf8'));
+  let duLieu = JSON.parse(fs.readFileSync(ts['du-lieu'], 'utf8').replace(/^\uFEFF/, ''));
   // Tiêu đề, ký hiệu đơn vị nằm trong mọi mẫu nên phải có ở mọi đường vào (lam_ngay.js đã trộn
   // cả cấu hình, chay_cuon_chieu.js và chay_hang_loat.js thì không).
   const cauHinh = JSON.parse(fs.readFileSync(path.join(gocSkill, 'assets/cau_hinh_chi_nhanh.json'), 'utf8')).gia_tri;
@@ -239,23 +239,28 @@ function main() {
   // Danh sách ngăn chặn giao dịch: trùng là dừng. Chỉ cán bộ gỡ được, bằng da_kiem_ngan_chan.
   const nguonHs = duLieu.pdf_nguon && nguonHoSo(duLieu.pdf_nguon);
   const fileNC = [nguonHs && nguonHs.goc, path.dirname(path.resolve(ts['goc-ra']))].filter(Boolean).map(timDanhSach).find(Boolean);
-  if (!fileNC) {
+  const dsNC = fileNC && docDanhSach(fileNC);
+  if (fileNC && !dsNC.length) {
+    console.log(`! CHƯA TRA NGĂN CHẶN — ${path.basename(fileNC)} không đọc được dòng nào: lấy lại danh sách rồi soạn lại.`);
+  } else if (!fileNC) {
     console.log(`! CHƯA TRA NGĂN CHẶN — không thấy file .xlsx trong thư mục "${THU_MUC}" cạnh "hs chuyển"/"hs trả lại".`);
   } else {
     const giaTri = (v) => (v && typeof v === 'object' ? Object.values(v).flatMap(giaTri) : [String(v ?? '')]);
     const chuHoSo = Object.entries(duLieu)
       .filter(([k, v]) => !k.startsWith('_') && cauHinh[k] !== v && !['pdf_nguon', 'bo_mau', 'da_kiem_ngan_chan'].includes(k))
       .flatMap(([, v]) => giaTri(v)).concat(path.basename(String(duLieu.pdf_nguon || ''))).join('\n');
-    const trung = traHoSo(docDanhSach(fileNC), chuHoSo);
+    const trung = traHoSo(dsNC, chuHoSo, Object.values((duLieu.du_kien || {}).nguoi || {}).map((x) => (x || {}).ho_ten));
     const capNhat = fs.statSync(fileNC).mtime.toLocaleString('vi-VN');
     const gio = Math.floor((Date.now() - fs.statSync(fileNC).mtimeMs) / 36e5);
     if (gio >= 24) console.log(`! DANH SÁCH NGĂN CHẶN CŨ — tải về cách đây ${gio} giờ: lấy thư mới nhất rồi soạn lại.`);
-    if (trung.length && !duLieu.da_kiem_ngan_chan) {
-      console.error(`NGĂN CHẶN: hồ sơ trùng ${trung.length} dòng trong ${path.basename(fileNC)} (cập nhật ${capNhat}) — không sinh văn bản.`);
-      for (const d of trung.slice(0, 15)) console.error(`  trùng ${d.khop} — "${d.trang}" dòng ${d.dong}: ${d.mo_ta.slice(0, 220)}`);
+    for (const x of dsNC.canh_bao || []) console.log(`! TRA NGĂN CHẶN CHƯA HẾT — ${x.chu}.`);
+    const con = chuaGo(trung, duLieu.da_kiem_ngan_chan);
+    if (con.length) {
+      console.error(`NGĂN CHẶN: hồ sơ trùng ${con.length} dòng trong ${path.basename(fileNC)} (cập nhật ${capNhat}) — không sinh văn bản.`);
+      for (const d of con.slice(0, 15)) console.error(`  [${d.ma}] trùng ${d.khop} — "${d.trang}" dòng ${d.dong}: ${d.mo_ta.slice(0, 220)}`);
       console.error('Báo cán bộ xem các dòng trên. Chỉ khi CÁN BỘ xác nhận không phải hồ sơ này mới ghi');
-      console.error('"da_kiem_ngan_chan": "<lời cán bộ>" vào ho_so.json rồi chạy lại.');
-      vaoSo(ts, duLieu, { ro, bo_mau: tenBoMau, trang_thai: 'hong', ly_do: `ngăn chặn: ${trung[0].khop}` });
+      console.error('"da_kiem_ngan_chan": "<lời cán bộ, kèm mã [NC-…] của từng dòng đã xem>" vào ho_so.json rồi chạy lại.');
+      vaoSo(ts, duLieu, { ro, bo_mau: tenBoMau, trang_thai: 'hong', ly_do: `ngăn chặn: ${con[0].khop}` });
       process.exit(3);
     }
     console.log(`Tra ngăn chặn: ${path.basename(fileNC)} (cập nhật ${capNhat}) — ${trung.length ? `${trung.length} dòng trùng, cán bộ đã xác nhận: ${duLieu.da_kiem_ngan_chan}` : 'không trùng'}`);

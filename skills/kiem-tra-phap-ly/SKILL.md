@@ -18,7 +18,9 @@ chứa file này.
 node <soan-van-ban>/scripts/kiem_phap_ly.js --vao "<...>\hs chuyển\A.pdf" --bo-mau "<tên mẫu>"
 ```
 
-Tên mẫu như skill `soan-van-ban` ("tặng cho trang 4", "tách thửa tặng cho", "mất giấy chứng nhận"…).
+Tên mẫu như skill `soan-van-ban` ("tách thửa tặng cho", "mất giấy chứng nhận"…). Giao dịch nguyên thửa,
+đính chính chỉ cần "thừa kế", "chuyển nhượng", "tặng cho", "đính chính": lúc kiểm chưa phải chọn trang 4 hay cấp đổi.
+Có tách thửa thì phải nói rõ và có đổi chủ hay không.
 Người dùng chưa nói thủ tục thì hỏi. Hồ sơ ngoài `hs chuyển`, `hs trả lại` thì thêm `--goc "<thư mục
 tổng của phòng>"`.
 
@@ -28,10 +30,14 @@ tổng của phòng>"`.
    skill `soan-van-ban` với cùng `--vao`, `--bo-mau`. Lượt đó chưa sinh văn bản, và lúc soạn dùng lại được.
    Trang 3, 4 và trang bổ sung của GCN phải đọc: thế chấp, ghi nợ, biến động cũ nằm ở đó. `mini.pdf`
    thiếu các trang này thì mở đúng trang đó trong bản gốc.
-3. **Điền phiếu**: `ngay_tiep_nhan`; `tra_cuu` (số GCN, họ tên, số căn cước của **mọi bên**, kể cả
-   vợ chồng, đồng sở hữu, người ủy quyền, chủ cũ trên GCN); mỗi tiêu chí một `ket_qua`, `ly_do`, `nguon`.
+3. **Điền phiếu**: `ngay_tiep_nhan`; `tra_cuu.gcn` (mọi số GCN, mỗi số một ô) và `tra_cuu.nguoi` (mỗi người
+   một ô `"Họ tên, số căn cước"`, đủ **mọi bên**: vợ chồng, đồng sở hữu, người ủy quyền, chủ cũ trên GCN); mỗi tiêu chí một `ket_qua`, `ly_do`, `nguon`.
 4. **Hỏi cán bộ một lượt** mọi điểm chỉ họ tra được (mục dưới), ghi câu trả lời vào phiếu.
-5. **Chạy lại đúng lệnh đó**: script tra danh sách ngăn chặn, soát phiếu, in kết luận.
+5. **Chạy lại đúng lệnh đó**: script tra danh sách ngăn chặn, soát phiếu, in kết luận và xuất `A.docx` cạnh
+   phiếu để in, kẹp hồ sơ. Muốn sửa thì sửa phiếu `.json` rồi chạy lại, vì `A.docx` dựng lại mỗi lần.
+
+**Dừng sớm**: điền `ngay_tiep_nhan`, `tra_cuu` và nhóm thẩm quyền trước rồi chạy. Trái thẩm quyền hoặc trùng
+ngăn chặn thì script kết luận luôn, không cần điền các mục sau. Chưa kết luận thì điền tiếp.
 
 ## Điền thế nào cho đúng
 
@@ -44,11 +50,13 @@ tổng của phòng>"`.
 
 - **Không thấy trong bản scan không có nghĩa là không có.** Kê biên, tranh chấp, thế chấp, nợ nghĩa vụ
   tài chính, vi phạm chỉ có trong cơ sở dữ liệu và công văn đến. Chưa có cán bộ hoặc CSDL xác nhận thì
-  để `can_xem`; script không nhận "Đạt" thiếu nguồn này. Không tự ghi thay lời cán bộ.
+  để `can_xem`. "Đạt" phải ghi nguồn kèm ngày tra ("CSDL, cán bộ tra 24/12/2026"); quá 3 ngày script bắt tra lại. Không tự ghi thay lời cán bộ.
 - **Danh sách ngăn chặn không thay cho CSDL.** Không trùng chỉ nghĩa là không có trong danh sách đó.
 - Danh sách chưa có hoặc quá 24 giờ: lấy bản mới theo mục "Danh sách ngăn chặn" của skill
   `soan-van-ban`. Trùng thì báo nguyên dòng và dừng; chỉ ghi `da_kiem_ngan_chan` khi chính người dùng
-  nói đã kiểm, không phải hồ sơ bị ngăn chặn.
+  nói đã kiểm, không phải hồ sơ bị ngăn chặn, kèm mã `[NC-…]` của từng dòng đã xem.
+- Script báo một trang không thấy cột họ tên: nhờ cán bộ tự dò tên ở trang đó. Cán bộ dò xong mới ghi lời
+  cán bộ vào `da_kiem_ngan_chan`, kèm tên trang trong ngoặc kép.
 - **Bẫy thẩm quyền hay gặp**: mất GCN, đính chính, cấp đổi phải xem GCN **do ai cấp** và đã đăng ký
   biến động qua VPĐK chưa. Nhiều trường hợp là việc của UBND xã.
 
@@ -62,8 +70,7 @@ tổng của phòng>"`.
 - Tra trên mạng chỉ gõ vấn đề pháp lý. Không đưa họ tên, số căn cước, số GCN, địa chỉ thửa đất.
 - Script báo căn cứ quá 30 ngày chưa kiểm hoặc đã hết hiệu lực: tra văn bản thay thế và nói rõ với cán
   bộ. QĐ 33 và QĐ 105 của Hà Nội áp dụng đến hết 28/02/2027; Luật Đất đai mới từ 01/7/2027.
-- Hồ sơ tiếp nhận trước 25/7/2026 theo quy định cũ (QĐ 105 Điều 2): báo cán bộ, không kết luận thẩm
-  quyền bằng phiếu này.
+- Hồ sơ tiếp nhận trước 25/7/2026 theo quy định cũ (QĐ 105 Điều 2): script không kết luận, báo cán bộ quyết.
 
 ## Kết luận và bước sau
 
@@ -75,7 +82,7 @@ tổng của phòng>"`.
 | BỊ NGĂN CHẶN | Dừng. Báo nguyên dòng trùng hoặc văn bản ngăn chặn |
 | KHÔNG THUỘC THẨM QUYỀN | Dừng. Nói thuộc cơ quan nào, theo mục nào; cán bộ quyết cách chuyển |
 
-Báo lại ngắn: kết luận trước, rồi các điểm không đạt hoặc cần xem (lý do, nguồn, điều luật), rồi file
-phiếu. Điểm đạt chỉ cần nói số lượng. Phiếu có dữ liệu cá nhân: để trong thư mục của phòng, không gửi đi đâu.
+Báo lại ngắn: kết luận trước, rồi các điểm không đạt hoặc cần xem (lý do, nguồn, điều luật), rồi thời hạn giải quyết script in, rồi file
+phiếu và bản in. Điểm đạt chỉ cần nói số lượng. Phiếu có dữ liệu cá nhân: để trong thư mục của phòng, không gửi đi đâu.
 
 Nhiều hồ sơ: mỗi hồ sơ một lệnh, một phiếu; gom câu hỏi của cả lô rồi hỏi một lần.
