@@ -1,0 +1,132 @@
+{
+  "_ghi_chu": "Tiêu chí kiểm tra pháp lý trước khi soạn (skill kiem-tra-phap-ly, script kiem_phap_ly.js). Đối chiếu toàn văn từng điều ngày 21–24/12/2026. Luật đổi thì sửa ở đây và sửa ngay_kiem. ap_dung: nhóm thủ tục (bỏ trống = mọi hồ sơ). can_bo_tra: bản scan không chứng minh được, 'Đạt' phải có cán bộ hoặc CSDL xác nhận. het_hieu_luc: ngày đầu tiên văn bản không còn áp dụng.",
+  "ngay_kiem": "2026-12-21",
+  "van_ban": {
+    "luat_dat_dai_2024": { "ten": "Luật Đất đai số 31/2024/QH15", "het_hieu_luc": "2027-07-01" },
+    "nq_254_2025": { "ten": "Nghị quyết số 254/2025/QH15" },
+    "nd_101_2024": { "ten": "Nghị định số 101/2024/NĐ-CP (sửa đổi bởi NĐ 226/2025, NĐ 49/2026)" },
+    "nd_226_2025": { "ten": "Nghị định số 226/2025/NĐ-CP" },
+    "nd_123_2024": { "ten": "Nghị định số 123/2024/NĐ-CP" },
+    "qd_33_2026_hn": { "ten": "Quyết định số 33/2026/QĐ-UBND Hà Nội", "het_hieu_luc": "2027-03-01" },
+    "qd_105_2026_hn": { "ten": "Quyết định số 105/2026/QĐ-UBND Hà Nội", "hieu_luc_tu": "2026-07-25", "het_hieu_luc": "2027-03-01" },
+    "qd_61_2024_hn": { "ten": "Quyết định số 61/2024/QĐ-UBND Hà Nội (sửa đổi bởi QĐ 40/2025)" }
+  },
+  "thu_tuc": {
+    "giao-dich-trang-4": ["giao_dich"],
+    "giao-dich-cap-doi": ["giao_dich", "cap_doi"],
+    "cap-doi-gcn": ["cap_doi"],
+    "tach-thua-khong-doi-chu": ["tach_thua"],
+    "tach-thua-phat-sinh-chu": ["tach_thua", "giao_dich"],
+    "tach-thua-phan-chia-chung": ["tach_thua", "giao_dich"],
+    "hop-thua": ["hop_thua"],
+    "dinh-chinh-trang-4": ["dinh_chinh"],
+    "dinh-chinh-cap-doi": ["dinh_chinh", "cap_doi"],
+    "tra-lai-mat-gcn": ["mat_gcn"],
+    "phieu-tach-thua": ["tach_thua"],
+    "phieu-hop-thua": ["hop_thua"]
+  },
+  "tieu_chi": [
+    {
+      "ma": "tq_doi_tuong", "nhom": "tham_quyen",
+      "ten": "Người sử dụng đất thuộc nhóm Chi nhánh giải quyết",
+      "cach_kiem": "Cá nhân, cộng đồng dân cư, người gốc Việt Nam định cư ở nước ngoài: Chi nhánh làm. Tổ chức trong nước, tổ chức tôn giáo, tổ chức nước ngoài có chức năng ngoại giao, tổ chức kinh tế có vốn đầu tư nước ngoài, cá nhân nước ngoài: Văn phòng ĐKĐĐ Thành phố. Có chuyển quyền thì xét bên NHẬN quyền. Thửa đất phải nằm trong địa bàn Chi nhánh phụ trách.",
+      "can_cu": { "luat_dat_dai_2024": "4, 136 k2" }
+    },
+    {
+      "ma": "tq_loai_viec", "nhom": "tham_quyen",
+      "ten": "Đúng là đăng ký biến động, không phải việc của UBND cấp xã",
+      "cach_kiem": "Thuộc UBND cấp xã: cấp GCN lần đầu, chuyển mục đích phải xin phép, xác định lại diện tích đất ở (mục XXII), tặng cho Nhà nước hoặc mở đường (XXV), xác nhận tiếp tục sử dụng đất nông nghiệp (XXVIII), diện tích tăng thêm CHƯA có GCN (XXX). Diện tích tăng thêm do nhận chuyển quyền phần đã có GCN thì vẫn thuộc cơ quan đăng ký đất đai (V). Hồ sơ có hai việc thì xét từng việc.",
+      "can_cu": { "luat_dat_dai_2024": "136", "qd_33_2026_hn": "5", "qd_105_2026_hn": "Phụ lục 1 Phần III" }
+    },
+    {
+      "ma": "tq_gcn_ai_cap", "nhom": "tham_quyen", "ap_dung": ["mat_gcn", "dinh_chinh", "cap_doi"],
+      "ten": "GCN do ai cấp, đã đăng ký biến động qua Văn phòng ĐKĐĐ chưa",
+      "cach_kiem": "MẤT GCN: do Sở hoặc cơ quan đăng ký đất đai cấp → mục VIII, Chi nhánh làm; do UBND huyện trước đây hoặc UBND xã cấp mà CHƯA đăng ký biến động qua hệ thống VPĐK → mục XXXI, UBND xã làm. ĐÍNH CHÍNH: sai sót trên GCN cấp khi đăng ký biến động → mục IX, Chi nhánh làm; sai sót từ GCN cấp lần đầu → mục XXIII, UBND xã làm. Chỉ đổi tên, thay đổi thông tin (GCN không sai) → mục XIV, không phải đính chính. CẤP ĐỔI: GCN do UBND xã cấp theo Luật Đất đai 2024 → mục XXXII, UBND xã làm. GCN do UBND huyện cấp nhưng đã có biến động qua VPĐK mà nay mất: ghi Cần xem.",
+      "can_cu": { "luat_dat_dai_2024": "136, 152 k1", "qd_105_2026_hn": "Phụ lục 1 Phần III mục VI, VIII, IX, XIV, XXIII, XXXI, XXXII" }
+    },
+    {
+      "ma": "nc_danh_sach", "nhom": "ngan_chan", "tu_dong": true,
+      "ten": "Danh sách ngăn chặn giao dịch của Chi nhánh",
+      "cach_kiem": "Script tự tra ô tra_cuu với file mới nhất trong thư mục ngăn chặn. Không điền tay.",
+      "can_cu": { "nd_101_2024": "19 k2" }
+    },
+    {
+      "ma": "nc_ke_bien", "nhom": "ngan_chan", "can_bo_tra": true,
+      "ten": "Không kê biên, tạm dừng, biện pháp khẩn cấp tạm thời",
+      "cach_kiem": "Văn bản của cơ quan thi hành án, cơ quan tố tụng yêu cầu tạm dừng (điểm b); thông báo kê biên (điểm c); biện pháp khẩn cấp tạm thời (điểm g). Tra cơ sở dữ liệu đất đai và công văn đến. Đã có văn bản hủy việc tạm dừng, hoặc hết thời hạn tạm dừng, thì giải quyết tiếp (khoản 3).",
+      "can_cu": { "nd_101_2024": "19 k2, k3", "luat_dat_dai_2024": "45 k1" }
+    },
+    {
+      "ma": "nc_tranh_chap", "nhom": "ngan_chan", "can_bo_tra": true,
+      "ten": "Không có tranh chấp đã được thụ lý",
+      "cach_kiem": "Đã có cơ quan thụ lý mới là căn cứ dừng: UBND thụ lý đơn hòa giải, giải quyết tranh chấp (điểm d), Tòa án (điểm đ), Trọng tài thương mại (điểm e). Có đơn mà chưa rõ đã thụ lý: Cần xem. Tách thửa khi đã xác định được phạm vi đang tranh chấp: phần còn lại vẫn được tách (Luật Điều 220 k1 điểm c).",
+      "can_cu": { "nd_101_2024": "19 k2", "nd_226_2025": "7 k3", "luat_dat_dai_2024": "45 k1, 220 k1" }
+    },
+    {
+      "ma": "nc_the_chap", "nhom": "ngan_chan", "can_bo_tra": true,
+      "ten": "Thế chấp đã đăng ký được xử lý đúng",
+      "cach_kiem": "Xem trang 3, 4, trang bổ sung GCN và cơ sở dữ liệu. CHUYỂN NHƯỢNG, TẶNG CHO khi đang thế chấp đã đăng ký: phải có văn bản đồng ý của bên nhận thế chấp (điểm h), trừ chuyển nhượng để xử lý tài sản thế chấp. MẤT GCN mà đang thế chấp hoặc đã chuyển quyền: trả lại hồ sơ (mục VIII). Thủ tục khác mà đang thế chấp: Cần xem. Trên GCN thấy đăng ký thế chấp nhưng không thấy xóa: chưa được coi là đã xóa.",
+      "can_cu": { "nd_101_2024": "19 k2", "nd_226_2025": "7 k3", "qd_105_2026_hn": "Phụ lục 1 Phần III mục VIII, XIII" }
+    },
+    {
+      "ma": "dk_gcn_thoi_han", "nhom": "dieu_kien",
+      "ten": "Có GCN và đất còn thời hạn sử dụng",
+      "cach_kiem": "So thời hạn từng loại đất trên GCN với ngày kiểm tra. Đất nông nghiệp giao cho cá nhân trực tiếp sản xuất trong hạn mức hết hạn thì được tiếp tục sử dụng, không phải gia hạn (Điều 172 k1 điểm a): cán bộ xác định có đúng trường hợp này không. Hồ sơ mất GCN: xét GCN trong hồ sơ địa chính.",
+      "can_cu": { "luat_dat_dai_2024": "45 k1, 172" }
+    },
+    {
+      "ma": "dk_nguoi_co_quyen", "nhom": "dieu_kien",
+      "ten": "Đủ người có quyền ký, văn bản công chứng, chứng thực",
+      "cach_kiem": "Người ký khớp chủ trên GCN: đồng sở hữu, vợ chồng, thành viên hộ gia đình có chung quyền, người thừa kế, người được ủy quyền còn hiệu lực. Hợp đồng chuyển nhượng, tặng cho và văn bản thừa kế phải công chứng hoặc chứng thực (Điều 27 k3). Chủ trên GCN đã chết hoặc GCN cấp hộ gia đình mà chưa rõ thành viên: Cần xem.",
+      "can_cu": { "luat_dat_dai_2024": "27 k2, k3" }
+    },
+    {
+      "ma": "dk_nghia_vu_tc", "nhom": "dieu_kien", "ap_dung": ["giao_dich"], "can_bo_tra": true,
+      "ten": "Không còn ghi nợ, chậm nộp nghĩa vụ tài chính về đất",
+      "cach_kiem": "GCN có ghi nợ tiền sử dụng đất, lệ phí trước bạ thì phải nộp xong trước khi chuyển nhượng, tặng cho. Khoản 5 không liệt kê thừa kế: hồ sơ chỉ có thừa kế thì ghi Không áp dụng.",
+      "can_cu": { "luat_dat_dai_2024": "45 k5" }
+    },
+    {
+      "ma": "dk_ben_nhan", "nhom": "dieu_kien", "ap_dung": ["giao_dich"],
+      "ten": "Bên nhận được phép nhận quyền với loại đất này",
+      "cach_kiem": "Đất trồng lúa: cá nhân không trực tiếp sản xuất nông nghiệp nhận quá hạn mức Điều 176 thì phải thành lập tổ chức kinh tế và có phương án được duyệt, trừ người nhận tặng cho thuộc hàng thừa kế (Điều 45 k7). Đất ở khu vực rừng phòng hộ, đặc dụng: khoản 8. Tổng đất nông nghiệp nhận chuyển quyền: hạn mức Điều 177. Người nhận không phải cá nhân trong nước: Điều 28.",
+      "can_cu": { "luat_dat_dai_2024": "28, 45 k7, k8, 176, 177" }
+    },
+    {
+      "ma": "dk_vi_pham", "nhom": "dieu_kien", "can_bo_tra": true,
+      "ten": "Không vướng vi phạm đất đai, quy hoạch, hiện trạng sai GCN",
+      "cach_kiem": "Sử dụng sai mục đích, lấn chiếm, đã có biên bản vi phạm: vi phạm trước khi chuyển quyền thì bên chuyển quyền bị xử phạt và khắc phục (NĐ 123 Điều 5 k5 điểm a). Diện tích, ranh giới hiện trạng khác GCN: xem lại tiêu chí thẩm quyền về diện tích tăng thêm. Vướng quy hoạch, thông báo thu hồi: Cần xem, cán bộ quyết.",
+      "can_cu": { "nd_123_2024": "5 k5" }
+    },
+    {
+      "ma": "dk_tach_thua", "nhom": "dieu_kien", "ap_dung": ["tach_thua"],
+      "ten": "Các thửa sau tách đủ diện tích, kích thước, lối đi",
+      "cach_kiem": "Tính từng thửa trên bản vẽ, chỉ phần NGOÀI chỉ giới đường đỏ. Thửa đất ở: phường, thị trấn từ 50 m², rộng từ 4 m; xã đồng bằng từ 80 m², rộng từ 5 m; xã trung du từ 100 m², rộng từ 5 m; xã miền núi từ 150 m², rộng từ 6 m; sâu đều từ 4 m (loại xã theo Phụ lục 01 QĐ 61). Đất nông nghiệp trong khu dân cư: theo chuẩn đất ở. Đất nông nghiệp ngoài khu dân cư, ở xã: cây hằng năm 500 m², cây lâu năm, thủy sản, nông nghiệp khác 1.000 m² (phường, thị trấn: 300 và 500 m²); rừng sản xuất 5.000 m². Đất phi nông nghiệp không phải đất ở: đọc khoản 2. Thửa có nhiều loại đất: đáp ứng đồng thời điều kiện từng loại. Lối đi dành ra từ thửa: rộng từ 4 m ở xã, từ 3,5 m ở phường, thị trấn, không tính vào diện tích thửa mới. Trong khu dồn điền đổi thửa thì không tách. Thửa nhỏ hơn mức tối thiểu chỉ được tách khi hợp ngay với thửa liền kề. Lối đi: có đường công cộng, hoặc chủ đất liền kề đồng ý cho đi qua. Chia theo bản án mà không đủ điều kiện: không tách, trừ bản án có hiệu lực thi hành trước 01/8/2024.",
+      "can_cu": { "luat_dat_dai_2024": "220", "nq_254_2025": "11 k3", "qd_61_2024_hn": "14" }
+    },
+    {
+      "ma": "dk_hop_thua", "nhom": "dieu_kien", "ap_dung": ["hop_thua"],
+      "ten": "Các thửa đủ điều kiện hợp",
+      "cach_kiem": "Mọi thửa đều có GCN, còn thời hạn, liền kề, có lối đi. KHÔNG còn bắt buộc cùng mục đích, thời hạn, hình thức trả tiền (NQ 254 Điều 11 k3 thay cho Luật Điều 220 k3): đừng trả hồ sơ vì lý do này.",
+      "can_cu": { "luat_dat_dai_2024": "220 k1", "nq_254_2025": "11 k3" }
+    },
+    {
+      "ma": "hs_thanh_phan", "nhom": "ho_so",
+      "ten": "Đủ thành phần hồ sơ",
+      "cach_kiem": "Theo đúng mục của thủ tục: VI cấp đổi, VII tách, hợp thửa (đơn Mẫu 21, 02 bản vẽ Mẫu 22, GCN), VIII mất GCN, IX đính chính (đơn Mẫu 18, GCN, giấy tờ chứng minh sai sót), XIII chuyển quyền (đơn Mẫu 18, tờ khai thuế, GCN, hợp đồng; nhiều người nhận thì thêm văn bản thỏa thuận cấp chung một GCN), XIV đổi tên, thay đổi thông tin. Không đòi giấy tờ ngoài danh mục.",
+      "can_cu": { "qd_105_2026_hn": "Phụ lục 1 Phần III", "nd_101_2024": "19 k2" }
+    },
+    {
+      "ma": "hs_thong_nhat", "nhom": "ho_so",
+      "ten": "Thông tin giữa các giấy tờ thống nhất",
+      "cach_kiem": "So giữa đơn, GCN, hợp đồng, bản vẽ, căn cước: họ tên, năm sinh, số giấy tờ, số GCN, thửa, tờ, diện tích, loại đất, địa chỉ. Lệch thì ghi cả hai chỗ kèm số trang (Điều 19 k2 điểm a).",
+      "can_cu": { "nd_101_2024": "19 k2" }
+    },
+    {
+      "ma": "hs_30_ngay", "nhom": "ho_so", "ap_dung": ["giao_dich"],
+      "ten": "Thời hạn 30 ngày đăng ký biến động",
+      "cach_kiem": "Tính từ ngày có biến động đến ngày nộp. Quá hạn KHÔNG phải lý do trả hoặc dừng hồ sơ: phải có biên bản ghi nhận chuyển UBND xã xử phạt song song (QĐ 105 mục XIII). Quá hạn mà có biên bản: Đạt. Quá hạn mà chưa thấy biên bản: Cần xem. Thừa kế: tính từ ngày phân chia xong di sản hoặc ngày bản án có hiệu lực.",
+      "can_cu": { "luat_dat_dai_2024": "133 k3", "nd_123_2024": "32 k2", "qd_105_2026_hn": "Phụ lục 1 Phần III mục XIII" }
+    }
+  ]
+}

@@ -36,8 +36,9 @@ token nào cho hồ sơ sẽ không soạn được.
 
 ### Hồ sơ chưa đủ điều kiện giải quyết
 
-Bộ mẫu hiện có chỉ phục vụ kết luận "đủ điều kiện". Gặp hồ sơ phải trả lại hoặc yêu cầu
-bổ sung thì dừng, xếp sang đống tồn kèm lý do, báo người dùng tự xử lý.
+Bộ BC-TB-PC chỉ phục vụ kết luận "đủ điều kiện". Nghi hồ sơ chưa đủ điều kiện, trái thẩm quyền
+hoặc bị ngăn chặn thì dừng, kiểm bằng skill `kiem-tra-phap-ly`. Cán bộ quyết trả lại thì soạn bằng
+skill `soan-tra-lai`.
 
 ## 2. Hồ sơ vừa thừa kế vừa tặng cho
 

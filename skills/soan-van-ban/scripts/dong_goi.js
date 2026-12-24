@@ -161,6 +161,27 @@ function kiem(dsFile) {
     loi.push('ngan_chan.js không còn khớp đúng số GCN, số giấy tờ, họ tên');
   }
 
+  // Kiểm tra pháp lý: chưa ai xác nhận mà ra "đủ điều kiện" là soạn văn bản cho hồ sơ bị chặn.
+  const PL = require('./kiem_phap_ly.js');
+  for (const [ten, bo] of Object.entries(banDo.bo_mau)) if (bo.nhom !== 'tra-lai' && !PL.BO.thu_tuc[ten]) loi.push(`tieu_chi_phap_ly.json chưa khai thủ tục ${ten}`);
+  const nay = new Date('2026-12-24T03:00:00Z');
+  const phieuThu = (them = {}, sua = {}) => {
+    const p = { ...PL.taoKhung('x.pdf', 'giao-dich-trang-4'), ngay_tiep_nhan: '20/12/2026', tra_cuu: 'ZZ 123456 Trịnh Khắc Giả', ...them };
+    p.tieu_chi = p.tieu_chi.map((t) => ({ ...t, ket_qua: 'dat', ly_do: 'x', nguon: ['Cán bộ tra CSDL'], ...sua[t.ma] }));
+    return p;
+  };
+  const dsThu = (dong, gio = 1) => ({ file: 'ds.xlsx', ds: dong, luc: nay - gio * 36e5 });
+  const sach = dsThu(dongNC(['lương thị khác']));
+  const trungDS = dsThu(dongNC([], ['ZZ123456']));
+  const ma = (p, ds, luc = nay) => PL.soat(p, ds, luc).ma;
+  if (ma(phieuThu(), sach) !== 0 || ma(phieuThu(), trungDS) !== 3 || ma(phieuThu({ da_kiem_ngan_chan: 'đã kiểm' }), trungDS) !== 0
+    || ma(phieuThu(), null) !== 3 || ma(phieuThu(), dsThu(sach.ds, 25)) !== 3 || ma(phieuThu({ tra_cuu: 'L 123456 Trịnh Khắc Giả' }), sach) !== 3
+    || ma(phieuThu({}, { nc_the_chap: { nguon: ['PDF tr. 4'] } }), sach) !== 1
+    || !/THẨM QUYỀN/.test(PL.soat(phieuThu({}, { tq_doi_tuong: { ket_qua: 'khong_dat' } }), trungDS, nay).ket_luan)
+    || ma(phieuThu(), dsThu(sach.ds, -24 * 70), new Date('2027-03-01T03:00:00Z')) !== 3) {
+    loi.push('kiem_phap_ly.js không còn chặn đúng hồ sơ trái thẩm quyền, bị ngăn chặn hay chưa ai xác nhận');
+  }
+
   // Phiếu PTK ra kèm bộ tách/hợp thửa: cột đất ở, cây lâu năm tách từ mục đích; loại đất khác thì để cán bộ điền.
   const { ghepCau } = require('./ghep_cau.js');
   const hsPTK = (mucDich) => ({ du_kien: { nguoi: { a: { goi: 'ông', ho_ten: 'Trịnh Khắc Giả' } }, nguoi_de_nghi: ['a'],

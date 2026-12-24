@@ -27,15 +27,16 @@ các thông báo trả lại; các quyết định của UBND thành phố Hà N
 
 Hồ sơ đã soạn được bỏ qua ở các lần sau (`--soan-lai` để soạn lại).
 
-Một plugin, ba skill (văn bản trả lời CCTT đã tách sang plugin `vpdk-kho`, repo riêng):
+Một plugin, bốn skill (văn bản trả lời CCTT đã tách sang plugin `vpdk-kho`, repo riêng):
 
 | Skill | Gọi | Làm gì |
 |---|---|---|
+| `kiem-tra-phap-ly` | `/kiem-tra-phap-ly`, "kiểm tra pháp lý, có làm được không…" | chạy TRƯỚC khi soạn: thẩm quyền, ngăn chặn, điều kiện, hồ sơ; ra phiếu ở `kiểm tra pháp lý\` |
 | `soan-van-ban` | `/soan-van-ban`, "soạn báo cáo / thông báo / phiếu chuyển…" | bộ BC-TB-PC trình ký (9 bộ mẫu) |
 | `soan-tra-lai` | `/soan-tra-lai`, "trả lại hồ sơ…" | thông báo trả lại hồ sơ (10 dạng), tên gọi luôn "trả lại <dạng>" |
 | `soan-mat-gcn` | `/soan-mat-gcn`, "mất giấy chứng nhận…" | bộ 3 văn bản cấp lại GCN do mất (CV, BC, QD) |
 
-`soan-tra-lai` và `soan-mat-gcn` chỉ có SKILL.md; script, mẫu, cấu hình nằm chung trong `skills\soan-van-ban\`.
+`kiem-tra-phap-ly`, `soan-tra-lai` và `soan-mat-gcn` chỉ có SKILL.md; script, mẫu, cấu hình nằm chung trong `skills\soan-van-ban\`.
 Mẫu trả lại là các bộ mẫu `"nhom": "tra-lai"` trong `ban_do_ro_mau.json`, thư mục
 `assets\mau\tra-lai-*\`, bản gốc ở `assets\nguon_da_ky\tra-lai-*\`. Bộ mất GCN giữ mã `tra-lai-mat-gcn`
 (tên thư mục mẫu, bản gốc) nhưng thuộc nhóm `"nhom": "mat-gcn"`: gọi không cần chữ "trả lại", hồ sơ để
@@ -70,6 +71,7 @@ vpdk-adat\
 │   ├── tao_mau.js                 ← biến văn bản đã ký thành mẫu có ô trống
 │   ├── dien_mau.js                ← điền dữ liệu vào mẫu → văn bản hoàn chỉnh
 │   ├── tao_bo_van_ban.js          ← sinh trọn bộ văn bản cho MỘT hồ sơ
+│   ├── kiem_phap_ly.js            ← phiếu kiểm tra pháp lý; tiêu chí ở assets\tieu_chi_phap_ly.json
 │   ├── lam_ngay.js                ← LỐI TẮT: đã chỉ định sẵn file + mẫu, đi thẳng ra .docx
 │   ├── loc_trang.js               ← BƯỚC 1: cắt trang rác bằng CPU trước khi đọc
 │   ├── chay_cuon_chieu.js         ← lệnh chính: vòng lặp cuốn chiếu, sổ tiến độ trên đĩa

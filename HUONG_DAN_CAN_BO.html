@@ -222,13 +222,14 @@ td:last-child, th:last-child { padding-right: 0; }
   <p class="eyebrow">Tổ Hưng Đạo — Chi nhánh VPĐKĐĐ Quốc Oai</p>
   <h1>Cẩm nang soạn văn bản hồ sơ đất đai bằng Claude</h1>
   <p class="lead">Claude là trợ lý trên máy tính: anh/chị gõ một câu bằng tiếng Việt, Claude đọc bản scan hồ sơ, điền vào đúng mẫu của Chi nhánh và trả về file Word. Cẩm nang này viết cho người <b>chưa dùng Claude bao giờ</b>. Chỉ cần chép đúng câu lệnh mẫu, thay chỗ chấm chấm bằng thông tin hồ sơ của mình.</p>
-  <p class="meta">Dùng với plugin vpdk-adat (ba lệnh /soan-van-ban, /soan-tra-lai và /soan-mat-gcn) · cập nhật 05/11/2026</p>
+  <p class="meta">Dùng với plugin vpdk-adat (bốn lệnh /kiem-tra-phap-ly, /soan-van-ban, /soan-tra-lai và /soan-mat-gcn) · cập nhật 24/12/2026</p>
 </header>
 
 <section class="cong-thuc" aria-labelledby="hai-lenh">
-  <h2 id="hai-lenh" class="nhan">Chỉ có ba lệnh — chọn đúng lệnh trước</h2>
-  <p class="cau">/soan-van-ban — soạn bộ Báo cáo, Thông báo, Phiếu chuyển để trình ký.<br>/soan-tra-lai — soạn Thông báo trả lại hồ sơ chưa đủ điều kiện giải quyết.<br>/soan-mat-gcn — soạn bộ văn bản cấp lại giấy chứng nhận do bị mất.</p>
+  <h2 id="hai-lenh" class="nhan">Chỉ có bốn lệnh — chọn đúng lệnh trước</h2>
+  <p class="cau">/kiem-tra-phap-ly — kiểm thẩm quyền, ngăn chặn, điều kiện trước khi soạn.<br>/soan-van-ban — soạn bộ Báo cáo, Thông báo, Phiếu chuyển để trình ký.<br>/soan-tra-lai — soạn Thông báo trả lại hồ sơ chưa đủ điều kiện giải quyết.<br>/soan-mat-gcn — soạn bộ văn bản cấp lại giấy chứng nhận do bị mất.</p>
   <dl class="bon-phan">
+    <div><dt>Trước khi soạn</dt><dd>Dùng <b>/kiem-tra-phap-ly</b>. Claude lập phiếu, hỏi những điểm chỉ cán bộ tra được (thế chấp, kê biên, tranh chấp, nợ tiền đất, vi phạm), rồi đề xuất kết luận. Cán bộ quyết.</dd></div>
     <div><dt>Hồ sơ đủ điều kiện</dt><dd>Dùng <b>/soan-van-ban</b>. Ra BC gửi Phó Giám đốc, TB gửi UBND xã, PC gửi cơ quan thuế.</dd></div>
     <div><dt>Hồ sơ phải trả lại</dt><dd>Dùng <b>/soan-tra-lai</b>. Ra một thông báo gửi người dân, theo đúng dạng trả lại.</dd></div>
     <div><dt>Mất giấy chứng nhận</dt><dd>Dùng <b>/soan-mat-gcn</b>. Ra 3 file: CV đề nghị xã niêm yết 15 ngày, BC (cán bộ thẩm định ký), QD hủy và cấp lại. BC, QD chỉ trình ký sau khi xã gửi kết quả niêm yết không có phản ánh. Hồ sơ để trong <code>hs chuyển\mất giấy chứng nhận</code>.</dd></div>
@@ -504,6 +505,7 @@ td:last-child, th:last-child { padding-right: 0; }
   <colgroup><col style="width:28%"><col style="width:72%"></colgroup>
   <thead><tr><th scope="col">Muốn</th><th scope="col">Gõ</th></tr></thead>
   <tbody>
+    <tr><td>Kiểm tra pháp lý trước khi soạn</td><td>/kiem-tra-phap-ly Kiểm tra file <span class="o">đường dẫn file PDF</span>, thủ tục <span class="o">tên mẫu</span>, tiếp nhận ngày <span class="o">ngày</span>. Chưa soạn.</td></tr>
     <tr><td>Soạn BC-TB-PC một hồ sơ</td><td>/soan-van-ban Soạn bộ văn bản cho file <span class="o">đường dẫn file PDF</span> theo mẫu <span class="o">tên mẫu</span>, cán bộ <span class="o">Hải Yến hoặc Thái</span>. Mã hồ sơ <span class="o">mã</span>, nhận ngày <span class="o">ngày</span>. Lưu kết quả vào <span class="o">thư mục</span>.</td></tr>
     <tr><td>Soạn trả lại một hồ sơ</td><td>/soan-tra-lai Soạn thông báo cho file <span class="o">đường dẫn file PDF</span> theo dạng <span class="o">trả lại …</span>. Mã hồ sơ <span class="o">mã</span>. Lưu kết quả vào <span class="o">thư mục</span>.</td></tr>
     <tr><td>Hồ sơ mất giấy chứng nhận</td><td>/soan-mat-gcn Soạn bộ văn bản mất giấy chứng nhận cho file <span class="o">đường dẫn file PDF</span>. Mã hồ sơ <span class="o">mã</span>.</td></tr>

@@ -42,6 +42,6 @@ start "" "%~dp0dist"
 start "" "https://claude.ai/customize/plugins"
 echo.
 echo Da mo thu muc dist va trang Customize.
-echo Tai dist\vpdk-adat.zip len muc Plugins - plugin gom 3 skill soan-van-ban, soan-tra-lai va soan-mat-gcn.
+echo Tai dist\vpdk-adat.zip len muc Plugins - plugin gom 4 skill kiem-tra-phap-ly, soan-van-ban, soan-tra-lai va soan-mat-gcn.
 echo Tai khoan chua co muc Plugins thi tai dist\skill-le\soan-van-ban.zip len muc Skills.
 pause

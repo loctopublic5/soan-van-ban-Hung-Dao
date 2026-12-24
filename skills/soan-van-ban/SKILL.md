@@ -220,6 +220,12 @@ Thiếu căn cứ thì mở rộng có chủ đích và nói rõ vì sao.
 
 **Không xoá gì trên máy người dùng.** Sinh script để họ bấm chạy, nói rõ nó làm gì trước.
 
+## Kiểm tra pháp lý trước khi soạn
+
+Hồ sơ đã có phiếu trong `<thư mục tổng>\kiểm tra pháp lý\` thì chạy lại lệnh `kiem_phap_ly.js` của skill
+`kiem-tra-phap-ly`: chưa ra "ĐỦ ĐIỀU KIỆN" thì báo người dùng và chưa soạn. Chưa có phiếu thì nhắc một
+câu rằng hồ sơ chưa kiểm thẩm quyền, ngăn chặn; người dùng bảo cứ soạn thì soạn.
+
 ## Danh sách ngăn chặn
 
 Quy tắc thư mục: trong thư mục tổng của phòng, ngang hàng `hs chuyển`, `hs trả lại` và các thư mục

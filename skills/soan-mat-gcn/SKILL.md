@@ -23,6 +23,15 @@ Skill này dùng chung script và mẫu với skill `soan-van-ban` của cùng p
 `../soan-van-ban/` tính từ thư mục chứa file SKILL.md này. Không đi tìm mẫu trên máy người dùng,
 không tự dựng lại mẫu.
 
+## Kiểm tra pháp lý trước khi soạn
+
+Hồ sơ đã có phiếu trong `<thư mục tổng>\kiểm tra pháp lý\` thì chạy lại lệnh `kiem_phap_ly.js` của skill
+`kiem-tra-phap-ly`: chưa ra "ĐỦ ĐIỀU KIỆN" thì báo người dùng và chưa soạn. Chưa có phiếu thì nhắc một
+câu rằng hồ sơ chưa kiểm thẩm quyền, ngăn chặn; người dùng bảo cứ soạn thì soạn. Riêng
+mất GCN luôn hỏi: GCN do ai cấp, đã đăng ký biến động qua VPĐK chưa. GCN do UBND huyện trước đây hoặc UBND
+xã cấp mà chưa đăng ký biến động thì UBND xã cấp lại, không phải Chi nhánh (QĐ 105/2026/QĐ-UBND, Phụ lục 1
+Phần III mục XXXI).
+
 ## Một hồ sơ
 
 ```bash
