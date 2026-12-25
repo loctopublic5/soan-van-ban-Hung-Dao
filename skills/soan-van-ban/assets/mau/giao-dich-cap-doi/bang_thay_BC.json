@@ -29,5 +29,6 @@
   "Nguyễn Thế Anh": "ten_nguoi_ky",
   "Đỗ Văn Hùng": "can_bo_hop_dong",
   "Nguyễn Thị Xuân": "can_bo_thu_ly",
-  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}"
+  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}",
+  "- MHS: (MHS: ": "=- MHS: "
 }

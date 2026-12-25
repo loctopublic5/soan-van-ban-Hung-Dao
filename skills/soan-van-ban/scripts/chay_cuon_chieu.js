@@ -37,6 +37,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { loiCon } = require('./docx_lib.js');
 const { sinhLenhDonDep } = require('./don_dep_lib.js');
 
 const GOC_SKILL = path.resolve(__dirname, '..');
@@ -61,7 +62,8 @@ function tenAnToan(s) {
   return String(s || '').replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, ' ').trim();
 }
 function docJson(p) {
-  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
+  // Notepad lưu UTF-8 kèm BOM: không gỡ thì file đúng cũng bị coi là hỏng.
+  try { return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
 }
 function laDongPhanLoai(d) {
   return d && typeof d === 'object' && d.ho_so && !d.su_kien;
@@ -287,9 +289,9 @@ function dien(ts, ds) {
       '--goc-ra', ts['goc-ra'],
       '--goc-ra-may', ts['goc-ra-may'] || ts['goc-ra'],
       '--lenh-don', path.join(ts['goc-ra'], '.chuyen_ban_scan.tam'),
-    ], { encoding: 'utf8' });
+    ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (e) {
-    const ly = String(e.stderr || e.message).split('\n').filter(Boolean)[0] || 'lỗi không rõ';
+    const ly = loiCon(e).join(' / ') || 'lỗi không rõ';
     fs.writeFileSync(path.join(tm, 'ton.json'), JSON.stringify({ ly_do: ly, luc: new Date().toISOString() }, null, 2), 'utf8');
     console.log(`TỒN — ${hs.ten}: ${ly}`);
     console.log('Đã ghi ton.json. Chạy --tiep để sang hồ sơ sau.');

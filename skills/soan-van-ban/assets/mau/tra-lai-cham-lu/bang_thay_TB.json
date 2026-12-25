@@ -9,5 +9,7 @@
   "02/10/2026": "ngay_don",
   "thửa đất số 29, tờ bản đồ 12, diện tích 614.2 m2": "thửa đất số {{thua_so}}, tờ bản đồ {{to_ban_do}}, diện tích {{dien_tich}} m2",
   "thửa đất của ông có": "thửa đất của {{xung_ho}} có",
-  "Thửa đất của ông khi": "Thửa đất của {{xung_ho}} khi"
+  "Thửa đất của ông khi": "Thửa đất của {{xung_ho}} khi",
+  "chưa đáp ứng kiện tách": "=chưa đáp ứng điều kiện tách",
+  "Quyết định số 61/QĐ-UBND": "=Quyết định số 61/2024/QĐ-UBND"
 }

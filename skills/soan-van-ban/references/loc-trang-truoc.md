@@ -15,7 +15,7 @@ trang hơn mức hợp lý.
 
 Vài chục ký tự cho cả file 40 trang, tức là **không có gì để quét**. Cho nên ý tưởng "CPU
 quét từ khoá mỏ neo, không tốn token" chỉ chạy được với hồ sơ đã có sẵn lớp chữ. Với bản
-scan thuần ảnh, CPU chỉ làm được việc loại trang trắng và trang trùng; việc nhận ra
+scan thuần ảnh, CPU chỉ làm được việc loại trang trắng; việc nhận ra
 "trang này là Đơn đăng ký biến động" vẫn cần nhìn.
 
 Đừng hứa với người dùng là bước lọc tốn 0 token cho mọi hồ sơ. Nói đúng: **0 token cho
@@ -60,7 +60,7 @@ bằng dữ liệu thiếu, và không ai biết là đã thiếu. Hai giá đó
 
 Vì vậy:
 
-- Ngưỡng trang trắng để thấp (`0.008`). Trang chỉ có một chữ ký hoặc một con dấu vẫn phải
+- Ngưỡng trang trắng để thấp (`0.002`). Trang chỉ có một chữ ký hoặc một con dấu vẫn phải
   được giữ.
 - Số đo của **từng trang, kể cả trang bị bỏ**, được ghi vào `chi_tiet_trang` trong
   `loc.json`. Nghi lọc sai thì mở file đó ra xem tỉ lệ mực thật là bao nhiêu, đừng đoán.
@@ -73,8 +73,7 @@ vượt ngưỡng mực. Script chỉ dựng ảnh cho 30 trang đầu và ghi c
 `chi_tiet_trang` để tìm ngưỡng phù hợp cho lô đó, hoặc đọc theo cụm bằng `--trang`.
 
 **Còn quá ít trang (dưới 3).** Gần như chắc chắn lọc sai — không bộ hồ sơ nào chỉ có hai
-trang có nội dung. Chạy lại với `--giu-trung` để bỏ phần loại trùng, rồi xem
-`chi_tiet_trang`.
+trang có nội dung. Xem `chi_tiet_trang`, rồi ép thêm trang bằng `--trang`.
 
 **Làn `lop-chu` mà không khớp mốc nào.** Bảng từ khoá chưa phủ dạng hồ sơ này. Script giữ
 tạm 6 trang đầu và ghi cảnh báo. Bổ sung từ khoá vào `assets/tu_khoa_moc.json` — đó là
@@ -104,9 +103,6 @@ node scripts/loc_trang.js --thu-muc "Đã phân loại/" --ra lv/
 # ép thêm trang khi đọc thấy thiếu căn cứ
 node scripts/loc_trang.js --pdf ho_so.pdf --ra lv/ --trang 12,13,27
 
-# giữ cả trang trùng, khi nghi lọc quá tay
-node scripts/loc_trang.js --pdf ho_so.pdf --ra lv/ --giu-trung
-
 # ảnh nét hơn cho bản scan mờ (mặc định 45)
 node scripts/loc_trang.js --pdf ho_so.pdf --ra lv/ --dpi 80
 
@@ -122,7 +118,7 @@ node scripts/loc_trang.js --pdf ho_so.pdf --ra lv/ --mini-pdf
   "tong_trang": 38,
   "ky_tu_moi_trang": 2.4,      // dưới 40 nên vào làn ảnh
   "giu": [1, 2, 3, 7, 12],
-  "bo": { "trang_trang": [4, 5, 6], "trung_lap": [8, 9] },
+  "bo": { "trang_trang": [4, 5, 6] },
   "moc": {},                   // chỉ có ở làn lop-chu
   "anh": ["trang-001.png", "trang-002.png"],
   "chi_tiet_trang": [ { "so": 1, "ti_le_muc": 0.071, "ngang": false, "bo": null } ],

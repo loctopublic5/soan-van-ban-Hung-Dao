@@ -14,5 +14,7 @@
   "ngày 02/6/2021": "ngày {{ngay_bien_dong_huy}}",
   "ngày 02/06/2021": "ngày {{ngay_bien_dong_huy}}",
   "10/11/2025": "ngay_nop_ho_so",
-  "đề nghị ông bổ sung": "đề nghị {{xung_ho}} bổ sung"
+  "đề nghị ông bổ sung": "đề nghị {{xung_ho}} bổ sung",
+  "có hiệu lục từ": "=có hiệu lực từ",
+  "Tại hồ sơ của nộp ngày": "=Tại hồ sơ nộp ngày"
 }

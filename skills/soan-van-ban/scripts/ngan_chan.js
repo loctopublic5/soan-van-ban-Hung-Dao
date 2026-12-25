@@ -23,8 +23,9 @@ const COT_TEN = /^(họ và tên|họ tên|tên chủ|chủ sử dụng|người
 const RE_SERI = /(?<![\p{L}\d])[A-ZĐ]{1,2}[\s.\-–]*(?:\d{6,8}|\d{3}[\s.]\d{3}|\d{2}[\s.]\d{3}[\s.]\d{3})(?!\d)/gu;
 const seriTrong = (s) => (String(s || '').normalize('NFC').toUpperCase().match(RE_SERI) || [])
   .map((x) => x.replace(/[^\p{L}\d]/gu, '').replace(/^(\p{L}+)0+/u, '$1'));
-// "Hoà"/"Hòa", "Thuý"/"Thúy" là một chữ gõ hai kiểu: đưa dấu về một chỗ, độ dài chuỗi không đổi.
-const datDau = (s) => String(s || '').normalize('NFD').replace(/(o(?=[ae])|u(?=y))([aey])([\u0300\u0301\u0303\u0309\u0323])(?![\p{L}\p{M}])/giu, '$1$3$2').normalize('NFC');
+// "Hoà"/"Hòa", "Thuý"/"Thúy" là một chữ gõ hai kiểu: đưa dấu về một chỗ.
+const datDau = (s) => String(s || '').normalize('NFD').replace(/(o(?=[ae])|u(?=y))([aey])([\u0300\u0301\u0303\u0309\u0323])(?![\p{L}\p{M}])/giu, '$1$3$2')
+  .replace(/([aeiou])\p{M}*(?=\1\p{M})|d(?=đ)/giu, '').normalize('NFC'); // lỗi gõ có thật trong danh sách: "Nguyêễn", "Vuương", "Dđinh"
 const chuan = (s) => datDau(s).toLowerCase().replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 // Cột "Họ và tên" có dòng ghi tên cơ quan ("UBND huyện Quốc Oai") — mọi hồ sơ đều nhắc tới. Công ty thì vẫn so: có thể là một bên.
 const CO_QUAN = /^(ubnd|ủy ban|uỷ ban|sở|văn phòng|chi nhánh|cơ quan|tòa|toà|viện|ngân hàng|phòng|hội đồng|cục|bộ|trung tâm|ban)(?= |$)/u;
@@ -113,9 +114,9 @@ function docDanhSach(file) {
       const ten = moiTen.filter((x) => x.split(' ').length >= 3);
       // shortcut: tên 2 chữ ("Lê Hà") chỉ so với danh sách người của phiếu pháp lý; dò trong văn bản thì khớp nhầm "Đỗ Lê Hà".
       const ten_ngan = moiTen.filter((x) => x.split(' ').length === 2);
-      // Dò mọi ô: số GCN hay nằm ở cột Ghi chú. Ô số của Excel làm rơi số 0 đầu căn cước (còn 10–11 chữ số).
+      // Dò mọi ô: số GCN hay nằm ở cột Ghi chú, có ô rơi số 0 đầu ("AM 12345"). Ô số của Excel làm rơi số 0 đầu căn cước (còn 10–11 chữ số).
       const cacO = Object.values(o).map((x) => String(x).trim());
-      const seri = [...new Set(cacO.flatMap(seriTrong))];
+      const seri = [...new Set(cacO.flatMap((x) => seriTrong(x.replace(/^([A-ZĐ]{1,2})\s?(\d{5})$/u, '$1 0$2'))))];
       const giayTo = cacO.flatMap((x) => (/^\d{10,11}$/.test(x) ? [x.padStart(12, '0')] : soGiayTo(x)));
       if (!moiTen.some((x) => x.includes(' ')) && !seri.length && !giayTo.length) continue;
       coDong += 1;

@@ -26,7 +26,7 @@ Ba trong bốn bước chạy bằng CPU và không tốn token nào. Chỉ bư�
 node scripts/loc_trang.js --pdf "<đường dẫn bản scan>" --ra "<thư mục làm việc>"
 ```
 
-Cắt trang trắng, trang trùng, và (khi PDF có lớp chữ) chốt luôn trang mỏ neo bằng từ
+Cắt trang trắng và (khi PDF có lớp chữ) chốt luôn trang mỏ neo bằng từ
 khoá. Kết quả là `loc.json` cùng vài ảnh nhỏ. Chi tiết và giới hạn: xem
 [`loc-trang-truoc.md`](loc-trang-truoc.md) — đọc trước khi tin vào kết quả lọc.
 

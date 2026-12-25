@@ -86,7 +86,8 @@ function boDau(s) {
     .toLowerCase().trim().replace(/[\s_]+/g, '-');
 }
 function docJson(p) {
-  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
+  // Notepad lưu UTF-8 kèm BOM: không gỡ thì file đúng cũng bị coi là hỏng.
+  try { return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
 }
 
 /** Khung mới sinh có biến dạng mảng khởi tạo là [] và khối du_kien toàn chuỗi rỗng. Nếu
@@ -356,6 +357,13 @@ function motHoSo(pdf, ctx) {
 
   /* Lượt 4: đã có dữ liệu → điền luôn, không đọc lại gì. */
   const duLieu = docJson(fileDuLieu);
+  // Hỏng một dấu phẩy mà đi tiếp thì lượt 1 ghi khung trống đè lên dữ liệu cán bộ đã điền.
+  if (!duLieu && fs.existsSync(fileDuLieu)) {
+    let ly = '';
+    try { JSON.parse(fs.readFileSync(fileDuLieu, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { ly = e.message; }
+    console.log(`  ✗ ho_so.json hỏng, chưa đụng tới — sửa rồi chạy lại: ${path.resolve(fileDuLieu)}\n    ${ly}`);
+    return { trangThai: 'loi' };
+  }
   if (duLieu && Object.keys(duLieu).some((k) => !k.startsWith('_') && k !== 'bo_mau' && coGiaTri(duLieu[k]))) {
     // Hồ sơ cũ còn nằm trong thư mục nguồn: đã soạn và chưa sửa gì thì không đụng tới, để khỏi
     // ghi đè bản cán bộ đã điền tay. Đổi --can-bo là có việc mới.
@@ -366,7 +374,8 @@ function motHoSo(pdf, ctx) {
       return { trangThai: 'bo-qua' };
     }
     duLieu.bo_mau = duLieu.bo_mau || tenBoMau;
-    if (!duLieu.pdf_nguon) duLieu.pdf_nguon = path.resolve(pdf);
+    // Luôn lấy file đang chạy: thư mục bị chép, đổi tên thì đường dẫn cũ làm mất phiếu pháp lý và danh sách ngăn chặn.
+    duLieu.pdf_nguon = path.resolve(pdf);
     // Cấu hình trộn vào SAU cùng nhưng không đè: giá trị viết thẳng trong ho_so.json
     // luôn thắng, vì đó là hồ sơ nói khác cấu hình chung.
     // Chỉ lấp ô CHƯA có gì. Không dùng `!duLieu[k]`: false (= đã xét, không áp dụng)
@@ -386,15 +395,15 @@ function motHoSo(pdf, ctx) {
         '--du-lieu', fileDuLieu,
         '--goc-ra', ts['goc-ra'],
         '--goc-ra-may', ts['goc-ra-may'] || ts['goc-ra'],
-      ], { encoding: 'utf8' });
+      ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (e) {
-      console.log(`  ✗ ${String(e.stderr || e.message).split('\n').filter(Boolean)[0]}`);
+      console.log(`  ✗ ${L.loiCon(e).join('\n    ')}`);
       return { trangThai: 'loi' };
     }
     const soO = Number((kq.match(/tổng (\d+) ô «CẦN ĐIỀN»/) || [0, 0])[1]);
     // Lọc theo dấu hiệu chắc chắn có trong dòng, không theo hình dạng cột: tên file có
     // dấu cách ("BC 260519-0009.docx") nên mọi mẫu \S+ đều trượt.
-    for (const d of kq.split('\n').filter((x) => (x.includes('.docx') && x.includes('→')) || /NGĂN CHẶN|^Tra ngăn chặn/.test(x))) console.log(' ' + d);
+    for (const d of kq.split('\n').filter((x) => (x.includes('.docx') && x.includes('→')) || /NGĂN CHẶN|^Tra ngăn chặn|KIỂM TRA PHÁP LÝ|^Kiểm tra pháp lý/.test(x))) console.log(' ' + d);
     const cacO = (kq.match(/Các ô cần cán bộ tự điền: (.+)/) || [])[1];
     if (cacO) console.log(`  Ô «CẦN ĐIỀN» (${soO}): ${cacO}`);
     fs.writeFileSync(fileDaSoan, `${new Date().toISOString()}\n`, 'utf8');
@@ -403,7 +412,8 @@ function motHoSo(pdf, ctx) {
 
   /* Lượt 1: chưa lọc thì lọc; đã lọc rồi thì in lại việc phải làm. */
   const fileLoc = path.join(tm, 'loc.json');
-  if (!fs.existsSync(fileLoc)) {
+  // Bản lọc cũ từng bỏ nhầm trang "trùng": lọc lại, đừng dùng mini.pdf thiếu trang đó.
+  if (!fs.existsSync(fileLoc) || (((docJson(fileLoc) || {}).bo || {}).trung_lap || []).length) {
     try { locTrang(pdf, ts.lv, ts); }
     catch (e) {
       console.log(`  ✗ lọc trang hỏng: ${String(e.stderr || e.message).split('\n').filter(Boolean)[0]}`);
@@ -416,6 +426,8 @@ function motHoSo(pdf, ctx) {
   const loc = docJson(path.join(tmThat, 'loc.json')) || {};
 
   console.log(`  Lọc: ${loc.tong_trang || '?'} → ${(loc.giu || []).length} trang${loc.lan ? ` (${loc.lan})` : ''}`);
+  const boTrang = Array.from({ length: loc.tong_trang || 0 }, (_, i) => i + 1).filter((so) => !(loc.giu || []).includes(so));
+  if (boTrang.length) console.log(`  Không có trong mini.pdf${loc.lan === 'anh-scan' ? ' (trang trắng)' : ''}: tr. ${boTrang.join(', ')} của bản gốc`);
   for (const c of loc.canh_bao || []) console.log(`  ! ${c}`);
 
   if (loc.mini_pdf && fs.existsSync(loc.mini_pdf)) {

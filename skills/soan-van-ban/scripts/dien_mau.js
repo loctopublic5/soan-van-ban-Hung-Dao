@@ -182,7 +182,8 @@ function main() {
       if (laKhongApDung(bien)) {
         // Ô nằm chung đoạn với chữ thật (vd. "V. Đối tượng miễn giảm: {{…}}") thì đoạn
         // được giữ ở bước trên; ở đây chỉ xoá ô, để lại tiêu đề mục.
-        xml = L.thayChuoi(xml, o, '').xml;
+        // kèm dấu cách đứng trước, để khỏi ra "bà B ." khi ô nằm cuối câu
+        xml = L.thayChuoi(L.thayChuoi(xml, ` ${o}`, '').xml, o, '').xml;
         khongApDung.add(bien);
         continue;
       }
@@ -224,6 +225,10 @@ function main() {
     // Mỗi phần tử của mảng thành một đoạn riêng, sau khi mọi lần thay đã xong. Không nối
     // bằng ngắt dòng mềm: trong đoạn căn đều, Word kéo giãn dòng đó cho đầy lề.
     // "m2" còn sót trong chữ cố định (mẫu làm trước 16/09/2026, hay mẫu sửa tay trong Word) → "m²".
+    // Dòng ngày ký còn để trống mang năm lúc làm mẫu — lấy năm đang soạn.
+    for (const d of new Set(L.chuPhang(xml).match(/tháng[\s.…]*năm 20\d\d/g) || [])) {
+      xml = L.thayChuoi(xml, d, d.replace(/20\d\d$/, new Date().getFullYear())).xml;
+    }
     const dv = L.doiDonViM2Xml(xml);
     xml = dv.xml;
     soDoiDonVi += dv.so;

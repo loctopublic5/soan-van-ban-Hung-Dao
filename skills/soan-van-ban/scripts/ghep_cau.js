@@ -356,6 +356,10 @@ R('noi_dung_thoa_thuan_khac', ['giao-dich-cap-doi'], (c) => {
   return k.length ? k.join('; ') : 'Không';
 });
 
+/** Hình thức sử dụng suy từ người đứng tên; vợ chồng ghi rõ (TT 10/2024 Điều 8 k5 điểm b, sửa bởi TT 23/2025 Điều 5). */
+const hinhThuc = (c, chu) => (chu.length < 2 ? 'Sử dụng riêng'
+  : chu.length === 2 && chu.some((m) => /^(vợ|chồng)$/iu.test(String(c.nguoi(m).quan_he || '').normalize('NFC').trim())) ? 'Sử dụng chung của vợ và chồng' : 'Sử dụng chung');
+
 /* ---- Cấp đổi GCN do đo đạc lại ---- */
 const CD = ['cap-doi-gcn'];
 /** "Hộ ông Nguyễn Văn A và bà Trần Thị B" khi GCN cũ cấp cho hộ gia đình. */
@@ -379,7 +383,7 @@ R('cau_giai_thich_chenh_lech', CD, (c) => {
   if (!t || !coChu(bv.dien_tich_vlap) || !coChu(t.dien_tich)) return undefined;
   const lech = Math.round((parseFloat(dt(t.dien_tich)) - parseFloat(dt(bv.dien_tich_vlap))) * 10) / 10;
   if (!lech) return false;
-  return `Diện tích ${lech < 0 ? 'giảm' : 'tăng'} ${Math.abs(lech).toFixed(1)} m² so với bản đồ Vlap là do ${c.can(String(bv.ly_do_chenh_lech || '').replace(/\.$/, ''), 'lý do chênh lệch diện tích')}.`;
+  return `Diện tích ${lech < 0 ? 'giảm' : 'tăng'} ${Math.abs(lech).toFixed(1)} m² so với bản đồ Vlap là do ${c.can(String(bv.ly_do_chenh_lech || '').trim().replace(/^(là )?do\s+/i, '').replace(/\.$/, ''), 'lý do chênh lệch diện tích')}.`;
 });
 // "…quy định: “mục đích đất ở” ký hiệu chữ “T” thì hồ sơ đủ điều kiện…" — ký hiệu in trên GCN cũ.
 R('cau_ky_hieu_muc_dich', CD, (c) => (coChu(c.tc.ky_hieu_cu) && c.tc.muc_dich
@@ -699,8 +703,13 @@ R('thua_moi_so_to', HOP, (c) => { const t = c.thuaMoi[0]; return t ? `Thửa đ�
 R('thua_moi_mo_ta', HOP, (c) => { const t = c.thuaMoi[0]; return t ? `Thửa đất: ${t.so}; tờ bản đồ số: ${t.to || (thuaGoc(c)[0] || {}).to}` : undefined; });
 R('thua_moi_dien_tich', HOP, (c) => { const t = c.thuaMoi[0]; return t && coChu(t.dien_tich) ? `${dt(t.dien_tich)} m²` : undefined; });
 R('muc_dich_su_dung', HOP, (c) => { const t = c.thuaMoi[0]; return t && t.muc_dich ? (nhieuLoai(t.muc_dich) ? chuoiNhieuLoai(t.muc_dich) : doiDonViM2(t.muc_dich)) : undefined; });
-R('thoi_han_su_dung', HOP, (c) => { const t = c.thuaMoi[0]; return t && t.thoi_han ? t.thoi_han : undefined; });
-R('hinh_thuc_su_dung', HOP, (c) => { const t = c.thuaMoi[0]; return t ? t.hinh_thuc || ([].concat(t.chu || []).length > 1 ? 'Sử dụng chung' : 'Sử dụng riêng') : undefined; });
+// Thửa sau hợp không ghi riêng thời hạn mà các thửa gốc cùng một thời hạn thì là thời hạn đó.
+R('thoi_han_su_dung', HOP, (c) => {
+  const t = c.thuaMoi[0];
+  const goc = [...new Set(thuaGoc(c).map((g) => g.thoi_han || ''))];
+  return (t && t.thoi_han) || (goc.length === 1 && goc[0]) || undefined;
+});
+R('hinh_thuc_su_dung', HOP, (c) => { const t = c.thuaMoi[0]; return t ? t.hinh_thuc || hinhThuc(c, [].concat(t.chu || [])) : undefined; });
 R('cau_ghi_chu_hop_tu', HOP, (c) => (thuaGoc(c).length
   ? `+ Thửa đất này được hợp từ ${thuaGoc(c).map((g) => `thửa đất số ${g.so}, tờ số ${g.to} tại Giấy chứng nhận số ${gcnGoc(c, g)}`).join(' và ')}` : undefined));
 R('cau_gcn_cu_thu_hoi', HOP, (c) => (thuaGoc(c).length ? thuaGoc(c).map((g) => gcnGoc(c, g)).join(' và ') : undefined));
@@ -813,7 +822,7 @@ function phieuChuyen(c, t, dsMa, dsVanBan) {
     dien_tich_su_dung_chung: coChu(t.dien_tich_chung) ? dt(t.dien_tich_chung) : '0',
     muc_dich_su_dung_pc: mucDichPhieu(c, t),
     // Hình thức của THỬA MỚI mà người này nhận, không phải của thửa gốc.
-    hinh_thuc_su_dung: t.hinh_thuc || (chu.length > 1 ? 'Sử dụng chung' : 'Sử dụng riêng'),
+    hinh_thuc_su_dung: t.hinh_thuc || hinhThuc(c, chu),
     so_dien_thoai: [].concat(dsMa).map((m) => String(c.nguoi(m).dien_thoai || '').trim()).find(Boolean) || '',
   };
   if (dsVanBan.length) {

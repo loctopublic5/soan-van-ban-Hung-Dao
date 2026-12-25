@@ -107,12 +107,11 @@
   "nguong": {
     "_ghi_chu": "Ngưỡng cho làn ảnh scan. Chỉnh ở đây, đừng sửa trong loc_trang.js. Mọi ngưỡng đều nghiêng về phía GIỮ trang: giữ nhầm một trang rác chỉ tốn thêm một ảnh nhỏ, bỏ nhầm một trang thật thì soạn văn bản bằng dữ liệu thiếu. Trang chỉ có một chữ ký hay một con dấu vẫn phải giữ, nên đừng nâng ti_le_muc_trang_trang lên nếu chưa xem chi_tiet_trang trong loc.json.",
     "ky_tu_moi_trang_coi_la_co_lop_chu": 40,
-    "ti_le_muc_trang_trang": 0.008,
-    "khac_biet_van_tay_coi_la_trung": 2.0,
+    "ti_le_muc_trang_trang": 0.002,
     "le_cat_bo_khi_do_muc": 0.06,
     "dpi_do_muc": 20,
     "dpi_anh_nho": 45,
     "toi_da_anh_nho": 30,
-    "_do_that": "Đo trên hồ sơ Chi nhánh (94 và 40 trang) ngày 2026-09-09: bản photo lặp lại của cùng một tờ cho khac_biet 0.06-0.92, còn hai trang KHÁC NHAU của cùng một biểu mẫu thấp nhất cũng 3.3. Ngưỡng cũ 6 loại nhầm 21/35 trang ở hồ sơ 94 trang — trang thật bị bỏ im lặng. 2.0 nằm giữa khoảng trống."
+    "_do_that": "Đo trên 6 hồ sơ (341 trang) ngày 25/12/2026: trang trắng thật cao nhất 0.0005 (vết mực thấm mặt sau); trang chỉ có khối chữ ký thông báo thuế hoặc con dấu thấp nhất 0.0059. Ngưỡng cũ 0.008 bỏ nhầm 5 trang có chữ."
   }
 }

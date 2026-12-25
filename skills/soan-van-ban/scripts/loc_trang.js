@@ -4,7 +4,7 @@
  *
  * Vì sao cần: một bộ hồ sơ scan 30-80 trang, nhưng chỉ 3-5 trang chứa dữ liệu để
  * soạn văn bản. Đọc cả bộ bằng thị giác tốn hàng chục nghìn token cho mỗi hồ sơ, mà
- * phần lớn số đó tiêu vào mặt sau tờ giấy trắng và các bản photo lặp lại. Script này
+ * phần lớn số đó tiêu vào mặt sau tờ giấy trắng. Script này
  * làm việc lọc đó bằng CPU, không tốn token nào.
  *
  * HAI LÀN, VÌ HỒ SƠ ĐẤT ĐAI CÓ HAI DẠNG:
@@ -17,7 +17,7 @@
  *   Làn "anh-scan" — PDF scan thuần ảnh. KHÔNG có chữ để quét. Đây là dạng phổ biến
  *                    ở Chi nhánh: đo thật trên ba hồ sơ mẫu, cả file 40 trang chỉ
  *                    rút ra được vài chục ký tự. Làn này CPU chỉ làm được việc loại
- *                    trang trắng và trang trùng, rồi dựng ảnh nhỏ cho các trang còn
+ *                    trang trắng, rồi dựng ảnh nhỏ cho các trang còn
  *                    lại để Claude liếc qua mà chọn mỏ neo. Rẻ hơn đọc cả bộ khoảng
  *                    một bậc, nhưng không phải không tốn gì — đừng hứa với người dùng
  *                    là 0 token cho hồ sơ scan.
@@ -52,7 +52,7 @@ function docThamSo(argv) {
     const a = argv[i];
     if (!a.startsWith('--')) continue;
     const ten = a.slice(2);
-    if (ten === 'mini-pdf' || ten === 'giu-trung') ts[ten] = true;
+    if (ten === 'mini-pdf') ts[ten] = true;
     else ts[ten] = argv[++i];
   }
   return ts;
@@ -115,37 +115,20 @@ function docPGM(duongDan) {
   return { rong, cao, px: b.subarray(i, i + rong * cao) };
 }
 
-/** Tỉ lệ mực và vân tay 8x8, đều tính trên vùng đã cắt lề.
+/** Tỉ lệ mực, tính trên vùng đã cắt lề.
  *  Cắt lề vì mép bản scan hay có viền đen của nắp máy quét; để nguyên thì một trang
  *  trắng tinh vẫn bị tính là có mực và không bao giờ bị loại. */
 function doTrang(anh, leCat) {
   const { rong, cao, px } = anh;
   const x0 = Math.floor(rong * leCat), x1 = Math.max(x0 + 1, rong - x0);
   const y0 = Math.floor(cao * leCat), y1 = Math.max(y0 + 1, cao - y0);
-  const w = x1 - x0, h = y1 - y0;
 
   let toi = 0;
-  const tong = new Float64Array(64), dem = new Float64Array(64);
   for (let y = y0; y < y1; y++) {
     const hang = y * rong;
-    const oY = Math.min(7, Math.floor(((y - y0) * 8) / h)) * 8;
-    for (let x = x0; x < x1; x++) {
-      const v = px[hang + x];
-      if (v < NGUONG_TOI) toi++;
-      const o = oY + Math.min(7, Math.floor(((x - x0) * 8) / w));
-      tong[o] += v; dem[o]++;
-    }
+    for (let x = x0; x < x1; x++) if (px[hang + x] < NGUONG_TOI) toi++;
   }
-  const vanTay = new Array(64);
-  for (let k = 0; k < 64; k++) vanTay[k] = dem[k] ? tong[k] / dem[k] : 255;
-  return { tiLeMuc: toi / (w * h), vanTay, ngang: rong > cao };
-}
-
-/** Sai khác trung bình giữa hai vân tay, thang 0-255. Dưới ngưỡng là cùng một trang. */
-function khacBiet(a, b) {
-  let s = 0;
-  for (let k = 0; k < 64; k++) s += Math.abs(a[k] - b[k]);
-  return s / 64;
+  return { tiLeMuc: toi / ((x1 - x0) * (y1 - y0)), ngang: rong > cao };
 }
 
 /* ------------------------------------------------------------- làn lớp chữ ---- */
@@ -203,19 +186,13 @@ function locTheoAnh(pdf, nguong, thuMucTam) {
   if (!tep.length) throw new Error('pdftoppm không dựng được trang nào — file hỏng hoặc có mật khẩu?');
 
   const trang = [];
-  const daGiu = [];
   for (const t of tep) {
     const d = doTrang(docPGM(path.join(thuMucTam, t.f)), nguong.le_cat_bo_khi_do_muc);
     const ban = { so: t.so, ti_le_muc: Number(d.tiLeMuc.toFixed(5)), ngang: d.ngang, bo: null };
 
+    // Không loại trang "trùng": tờ khai của hai người trông giống nhau hơn cả hai bản photo của một tờ, và mặt sau
+    // GCN gốc giống bản sao cũ của nó dù bản gốc có thể vừa thêm thế chấp.
     if (d.tiLeMuc < nguong.ti_le_muc_trang_trang) ban.bo = 'trang_trang';
-    else {
-      // Chỉ bản sao XUẤT HIỆN SAU mới bị loại; bản đầu luôn được giữ. Hồ sơ hay kèm
-      // nhiều bản photo cùng một tờ, giữ bản đầu là đủ mà không mất trang nào.
-      const trung = daGiu.find((g) => khacBiet(g.vanTay, d.vanTay) < nguong.khac_biet_van_tay_coi_la_trung);
-      if (trung) { ban.bo = 'trung_lap'; ban.giong_trang = trung.so; }
-      else daGiu.push({ so: t.so, vanTay: d.vanTay });
-    }
     trang.push(ban);
   }
   for (const t of tep) fs.unlinkSync(path.join(thuMucTam, t.f));
@@ -337,7 +314,7 @@ function locMotHoSo(pdf, gocRa, cauHinh, ts) {
       kq.canh_bao.push('Không thấy Đơn đăng ký biến động — chưa có căn cứ chọn nhánh Trang 4 hay Cấp đổi.');
     }
   } else {
-    /* Làn ảnh scan — CPU chỉ loại được trang trắng và trang trùng. */
+    /* Làn ảnh scan — CPU chỉ loại được trang trắng. */
     kq.lan = 'anh-scan';
     const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'loctrang-'));
     let trang;
@@ -346,12 +323,9 @@ function locMotHoSo(pdf, gocRa, cauHinh, ts) {
 
     kq.tong_trang = trang.length;
     const boTrang = trang.filter((t) => t.bo === 'trang_trang').map((t) => t.so);
-    const boTrung = trang.filter((t) => t.bo === 'trung_lap').map((t) => t.so);
-    const conLai = ts['giu-trung']
-      ? trang.filter((t) => t.bo !== 'trang_trang').map((t) => t.so)
-      : trang.filter((t) => !t.bo).map((t) => t.so);
+    const conLai = trang.filter((t) => !t.bo).map((t) => t.so);
 
-    kq.bo = { trang_trang: boTrang, trung_lap: ts['giu-trung'] ? [] : boTrung };
+    kq.bo = { trang_trang: boTrang };
     kq.giu = [...new Set([...conLai, ...epTrang])].sort((a, b) => a - b);
     // Giữ lại số đo của TỪNG trang, kể cả trang bị bỏ. Bỏ nhầm một trang thật là lỗi
     // im lặng — không có bảng này thì không ai biết đường mà chỉnh lại ngưỡng.
@@ -367,7 +341,10 @@ function locMotHoSo(pdf, gocRa, cauHinh, ts) {
 
   if (ts['mini-pdf']) {
     const mini = dungMiniPdf(pdf, kq.giu, thuMucRa);
-    if (mini) kq.mini_pdf = mini;
+    if (mini) {
+      kq.mini_pdf = mini;
+      kq.canh_bao = kq.canh_bao.filter((c) => !c.includes('chỉ dựng ảnh cho'));   // mini.pdf đủ mọi trang giữ
+    }
     else kq.canh_bao.push('Không dựng được mini.pdf — thiếu pdfseparate/pdfunite.');
   }
 

@@ -54,7 +54,7 @@ thửa tặng cho, file B trang 4") thì chạy mỗi nhóm một lệnh `--bo-m
 
 ## Tài nguyên
 
-**Mọi thứ nằm ngay trong skill này** — script, 34 mẫu `.docx` (21 BC-TB-PC + 10 trả lại + 3 mất GCN), tài liệu, cấu hình. Mọi
+**Mọi thứ nằm ngay trong skill này** — script, 36 mẫu `.docx` (21 BC-TB-PC + 2 phiếu PTK + 10 trả lại + 3 mất GCN), tài liệu, cấu hình. Mọi
 đường dẫn trong file này (`scripts/…`, `assets/…`, `references/…`) tính từ **thư mục của
 chính skill này**, tức thư mục chứa file SKILL.md đang đọc. Chạy lệnh từ đó:
 `node <thư mục skill>/scripts/lam_ngay.js …`. Script tự định vị mẫu theo vị trí của nó
@@ -173,7 +173,7 @@ gốc, bản vẽ, hợp đồng, từng thửa mới (ai đứng tên, nhận t
 `ghep_cau.js` ghép ra mọi câu — nguồn gốc, tách thửa, đăng ký biến động, thu hồi, danh
 sách GCN cấp, phiếu chuyển — theo lối văn gọn của bản đã ký Chi nhánh chọn làm chuẩn.
 Đừng tự viết câu cho ô mà script ghép được: câu viết tay bị thay, và chính câu viết tay là
-thứ đã dài dòng, lặp ý, mỗi lần một kiểu. Cả 9 bộ mẫu nay không còn ô nào phải viết tay;
+thứ đã dài dòng, lặp ý, mỗi lần một kiểu. Các bộ BC-TB-PC nay không còn ô nào phải viết tay;
 ô lẻ nào `lam_ngay.js` còn liệt kê thì điền theo khuôn nó in.
 
 **Khung `du_kien` là của riêng bộ mẫu đang dùng** — chỉ gồm những mục mẫu đó cần, và dòng
@@ -222,9 +222,10 @@ Thiếu căn cứ thì mở rộng có chủ đích và nói rõ vì sao.
 
 ## Kiểm tra pháp lý trước khi soạn
 
-Hồ sơ đã có phiếu trong `<thư mục tổng>\kiểm tra pháp lý\` thì chạy lại lệnh `kiem_phap_ly.js` của skill
-`kiem-tra-phap-ly`: chưa ra "ĐỦ ĐIỀU KIỆN" thì báo người dùng và chưa soạn. Chưa có phiếu thì nhắc một
-câu rằng hồ sơ chưa kiểm thẩm quyền, ngăn chặn; người dùng bảo cứ soạn thì soạn.
+Script soạn tự xét phiếu trong `<thư mục tổng>\kiểm tra pháp lý\`: chưa "ĐỦ ĐIỀU KIỆN", phiếu sai thủ tục, sót một
+bên hay sót số GCN thì in `PHÁP LÝ CHƯA ĐẠT` và không sinh văn bản. Báo nguyên lý do cho người dùng, sang skill
+`kiem-tra-phap-ly` làm nốt; không tự sửa phiếu cho qua. Chưa có phiếu thì nhắc một câu rằng hồ sơ chưa kiểm thẩm
+quyền, ngăn chặn; người dùng bảo cứ soạn thì soạn.
 
 ## Danh sách ngăn chặn
 

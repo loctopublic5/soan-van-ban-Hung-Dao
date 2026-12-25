@@ -25,9 +25,10 @@ không tự dựng lại mẫu.
 
 ## Kiểm tra pháp lý trước khi soạn
 
-Hồ sơ đã có phiếu trong `<thư mục tổng>\kiểm tra pháp lý\` thì chạy lại lệnh `kiem_phap_ly.js` của skill
-`kiem-tra-phap-ly`: chưa ra "ĐỦ ĐIỀU KIỆN" thì báo người dùng và chưa soạn. Chưa có phiếu thì nhắc một
-câu rằng hồ sơ chưa kiểm thẩm quyền, ngăn chặn; người dùng bảo cứ soạn thì soạn. Riêng
+Script soạn tự xét phiếu trong `<thư mục tổng>\kiểm tra pháp lý\`: chưa "ĐỦ ĐIỀU KIỆN", phiếu sai thủ tục, sót một
+bên hay sót số GCN thì in `PHÁP LÝ CHƯA ĐẠT` và không sinh văn bản. Báo nguyên lý do cho người dùng, sang skill
+`kiem-tra-phap-ly` làm nốt; không tự sửa phiếu cho qua. Chưa có phiếu thì nhắc một câu rằng hồ sơ chưa kiểm thẩm
+quyền, ngăn chặn; người dùng bảo cứ soạn thì soạn. Riêng
 mất GCN luôn hỏi: GCN do ai cấp, đã đăng ký biến động qua VPĐK chưa. GCN do UBND huyện trước đây hoặc UBND
 xã cấp mà chưa đăng ký biến động thì UBND xã cấp lại, không phải Chi nhánh (QĐ 105/2026/QĐ-UBND, Phụ lục 1
 Phần III mục XXXI).

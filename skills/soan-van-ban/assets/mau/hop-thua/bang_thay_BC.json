@@ -27,5 +27,8 @@
   "Nguyễn Thế Anh": "ten_nguoi_ky",
   "(16/07/2026)": "({{ngay_nhan_ho_so}})",
   "AA 09288996": "gcn_moi_so",
-  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}"
+  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}",
+  "theo quy định”.": "=theo quy định.",
+  "quy định về : “": "=quy định về: “",
+  "quy định:“Tách": "=quy định: “Tách"
 }

@@ -12,5 +12,8 @@
   "17/08/2026": "ngay_trich_do",
   "AH 496977": "gcn_cu_so",
   "Nguyễn Thế Anh": "ten_nguoi_ky",
-  "Nguyễn Thị Xuân": "can_bo_thu_ly"
+  "Nguyễn Thị Xuân": "can_bo_thu_ly",
+  "thẩm tra hồ sơ , ký duyệt": "=thẩm tra hồ sơ, ký duyệt",
+  "trên bản đồ Vlap là {{thua_moi_mo_ta}}": "=trên bản đồ Vlap là {{thua_vlap_mo_ta}}",
+  "cập nhập chỉnh lý": "=cập nhật chỉnh lý"
 }

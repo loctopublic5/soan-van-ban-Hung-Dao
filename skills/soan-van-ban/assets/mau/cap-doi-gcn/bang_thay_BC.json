@@ -33,5 +33,6 @@
   "HàNội,": "=Hà Nội,",
   "Chi nhánhVăn phòng Đăng ký đất đai Quốc Oai": "=Chi nhánh Văn phòng Đăng ký đất đai Quốc Oai",
   "- MHS: (MHS: ": "=- MHS: ",
-  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}"
+  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}",
+  " m² ;": "= m²;"
 }

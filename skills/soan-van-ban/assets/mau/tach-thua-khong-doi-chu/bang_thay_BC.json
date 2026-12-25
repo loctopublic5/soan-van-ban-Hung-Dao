@@ -27,5 +27,9 @@
   "Nguyễn Thế Anh": "ten_nguoi_ky",
   "Nguyễn Thị Xuân": "can_bo_thu_ly",
   "Đỗ Văn Hùng": "can_bo_hop_dong",
-  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}"
+  "@sau {{cau_ghi_chu_thua_thuoc}}": "[[?cau_ghi_chu_tai_san_rieng]]{{cau_ghi_chu_tai_san_rieng}}",
+  "theo quy định”.": "=theo quy định.",
+  "quy định về : “": "=quy định về: “",
+  "quy định:“Tách": "=quy định: “Tách",
+  "{{thua_cu_dien_tich}} ;": "={{thua_cu_dien_tich}};"
 }

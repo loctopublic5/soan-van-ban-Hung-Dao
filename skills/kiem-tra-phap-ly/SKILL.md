@@ -28,8 +28,8 @@ tổng của phòng>"`.
    đó, mỗi tiêu chí có sẵn `cach_kiem` và `can_cu`.
 2. **Đọc hồ sơ.** Bản scan thì lọc trang trước rồi đọc một `mini.pdf`: chạy `lam_ngay.js` lượt 1 của
    skill `soan-van-ban` với cùng `--vao`, `--bo-mau`. Lượt đó chưa sinh văn bản, và lúc soạn dùng lại được.
-   Trang 3, 4 và trang bổ sung của GCN phải đọc: thế chấp, ghi nợ, biến động cũ nằm ở đó. `mini.pdf`
-   thiếu các trang này thì mở đúng trang đó trong bản gốc.
+   Trang 3, 4 và trang bổ sung của GCN phải đọc: thế chấp, ghi nợ, biến động cũ nằm ở đó. Script in
+   `Không có trong mini.pdf: tr. …` mà không phải trang trắng thì mở đúng các trang đó trong bản gốc.
 3. **Điền phiếu**: `ngay_tiep_nhan`; `tra_cuu.gcn` (mọi số GCN, mỗi số một ô) và `tra_cuu.nguoi` (mỗi người
    một ô `"Họ tên, số căn cước"`, đủ **mọi bên**: vợ chồng, đồng sở hữu, người ủy quyền, chủ cũ trên GCN); mỗi tiêu chí một `ket_qua`, `ly_do`, `nguon`.
 4. **Hỏi cán bộ một lượt** mọi điểm chỉ họ tra được (mục dưới), ghi câu trả lời vào phiếu.
@@ -70,9 +70,13 @@ ngăn chặn thì script kết luận luôn, không cần điền các mục sau
 - Tra trên mạng chỉ gõ vấn đề pháp lý. Không đưa họ tên, số căn cước, số GCN, địa chỉ thửa đất.
 - Script báo căn cứ quá 30 ngày chưa kiểm hoặc đã hết hiệu lực: tra văn bản thay thế và nói rõ với cán
   bộ. QĐ 33 và QĐ 105 của Hà Nội áp dụng đến hết 28/02/2027; Luật Đất đai mới từ 01/7/2027.
-- Hồ sơ tiếp nhận trước 25/7/2026 theo quy định cũ (QĐ 105 Điều 2): script không kết luận, báo cán bộ quyết.
+- Hồ sơ tiếp nhận trước 25/7/2026 theo quy định cũ (QĐ 105 Điều 2): script không kết luận, báo cán bộ quyết. Cán bộ cho
+  soạn thì ghi `da_kiem_phap_ly`: lời cán bộ kèm ngày, vào `ho_so.json`.
 
 ## Kết luận và bước sau
+
+Script soạn đọc lại phiếu này: chưa "ĐỦ ĐIỀU KIỆN" thì không ra văn bản. Cán bộ xem xong điểm nào thì ghi vào phiếu
+(kết quả, nguồn, ngày), không có đường vòng nào khác.
 
 | Script in | Làm gì |
 |---|---|

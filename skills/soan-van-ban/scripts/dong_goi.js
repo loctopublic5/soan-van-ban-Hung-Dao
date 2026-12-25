@@ -162,11 +162,14 @@ function kiem(dsFile) {
     || ['ZZ-123456', 'ZZ.123456', 'ZZ 123 456', 'ZZ 0123456'].some((s) => traHoSo(dongNC([], ['ZZ123456']), s).length !== 1)
     || traHoSo(dongNC([], ['ZZ123456']), 'ZZ 1234567').length || traHoSo(dongNC([], ['Z123456']), 'ZZ 123456').length
     || traHoSo(dongNC([], [], ['987654321098']), 'CCCD 987 654 321 098').length !== 1
-    || ['Ông Trịnh Khắc Hoà', 'TRỊNH KHẮC HOÀ', 'Trịnh Khắc Hòa - SN 1960', '1. Lương Thị Khác 2. Trịnh Khắc Hoà', 'Lương Thị Khác vợ ông Trịnh Khắc Hoà']
+    || ['Ông Trịnh Khắc Hoà', 'Triịnh Khắc Hoà', 'Trịnh Khăắc Hoà', 'TRỊNH KHẮC HOÀ', 'Trịnh Khắc Hòa - SN 1960', '1. Lương Thị Khác 2. Trịnh Khắc Hoà', 'Lương Thị Khác vợ ông Trịnh Khắc Hoà']
       .some((o) => traHoSo(dongNC(tenTrongO(o)), 'ông Trịnh Khắc Hòa, thửa 1').length !== 1)
     || tenTrongO('Lương Thị Khác - thửa đất số 5').includes('thửa đất số') || tenTrongO('Trịnh Văn Sinh').join() !== 'trịnh văn sinh') {
     loi.push('ngan_chan.js không còn khớp đúng số GCN, số giấy tờ, họ tên');
   }
+
+  // Lỗi của script con phải in đủ: dòng trùng ngăn chặn và mã gỡ nằm ở dòng 2 trở đi.
+  if (require('./docx_lib.js').loiCon({ stderr: 'NGĂN CHẶN: trùng 1 dòng\n  dòng 5 [NC-1]\n' }).length !== 2) loi.push('loiCon() làm mất dòng báo lỗi');
 
   // Kiểm tra pháp lý: chưa ai xác nhận mà ra "đủ điều kiện" là soạn văn bản cho hồ sơ bị chặn.
   const PL = require('./kiem_phap_ly.js');
@@ -185,6 +188,33 @@ function kiem(dsFile) {
   const trungDS = dsThu(dongNC([], ['ZZ123456']));
   const maDong = traHoSo(trungDS.ds, 'ZZ 123456')[0].ma;
   const ma = (p, ds, luc = nay) => PL.soat(p, ds, luc).ma;
+  // Cửa chặn lúc soạn: có phiếu mà chưa đạt, sai thủ tục, sót người hay sót GCN thì không được ra văn bản.
+  const gocThu = fs.mkdtempSync(path.join(require('os').tmpdir(), 'phieu-'));
+  const cua = (p, dk = {}, hs = {}, mau = 'giao-dich-trang-4') => {
+    fs.mkdirSync(path.join(gocThu, 'kiểm tra pháp lý'), { recursive: true });
+    fs.writeFileSync(path.join(gocThu, 'kiểm tra pháp lý/x.json'), JSON.stringify(p));
+    return PL.cuaSoan({ pdf_nguon: 'x.pdf', du_kien: dk, ...hs }, mau, null, gocThu, sach, nay).duoc;
+  };
+  const cu = phieuThu({ ngay_tiep_nhan: '24/07/2026' });
+  if (!cua(phieuThu(), { nguoi: { a: { ho_ten: 'Trịnh Khắc Giả' } }, gcn_cu: { so: 'ZZ 123456' } })
+    || cua(phieuThu({}, { nc_ke_bien: { ket_qua: 'khong_dat' } }), {}, { da_kiem_phap_ly: 'cho soạn' }) || cua(phieuThu({}, { nc_ke_bien: { ket_qua: 'can_xem' } }))
+    || cua(phieuThu(), {}, {}, 'hop-thua') || cua(phieuThu(), { nguoi: { a: { ho_ten: 'Lương Thị Mới' } } }) || cua(phieuThu(), { gcn_cu: { so: ['YY 654321'] } })
+    || cua(cu) || !cua(cu, {}, { da_kiem_phap_ly: 'cán bộ cho soạn' })
+    || PL.cuaSoan({ pdf_nguon: 'y.pdf' }, 'hop-thua', null, gocThu, sach, nay) !== null) loi.push('cuaSoan() cho soạn hồ sơ chưa đạt pháp lý, hoặc chặn hồ sơ đã đạt');
+  fs.rmSync(gocThu, { recursive: true, force: true });
+  // Lọc trang: hai trang giống hệt và trang chỉ có một dấu nhỏ phải còn đủ, chỉ trang trắng bị bỏ.
+  const tmLoc = fs.mkdtempSync(path.join(require('os').tmpdir(), 'loc-'));
+  const noiDung = ['0 0 0 rg 100 100 300 300 re f', '0 0 0 rg 350 700 40 40 re f', ''];
+  const pdfThu = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Count 4/Kids[3 0 R 4 0 R 5 0 R 6 0 R]>>',
+    ...[7, 7, 8, 9].map((n) => `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${n} 0 R>>`),
+    ...noiDung.map((c) => `<</Length ${c.length}>>stream\n${c}\nendstream`)];
+  fs.writeFileSync(path.join(tmLoc, 'x.pdf'), `%PDF-1.4\n${pdfThu.map((o, i) => `${i + 1} 0 obj${o}endobj\n`).join('')}trailer<</Root 1 0 R/Size 10>>\n%%EOF`);
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, 'loc_trang.js'), '--pdf', path.join(tmLoc, 'x.pdf'), '--ra', tmLoc], { stdio: 'pipe' });
+    const giu = JSON.parse(fs.readFileSync(path.join(tmLoc, 'x/loc.json'), 'utf8')).giu.join();
+    if (giu !== '1,2,3') loi.push(`loc_trang.js giữ trang ${giu || '(không)'}, phải là 1,2,3`);
+  } catch (e) { loi.push(`loc_trang.js không chạy được (cần poppler): ${String(e.stderr || e.message).slice(0, 200)}`); }
+  fs.rmSync(tmLoc, { recursive: true, force: true });
   if (ma(phieuThu(), sach) !== 0 || ma(phieuThu(), trungDS) !== 3 || ma(phieuThu({ da_kiem_ngan_chan: 'đã kiểm' }), trungDS) !== 3
     || ma(phieuThu({ da_kiem_ngan_chan: `đã kiểm ${maDong}` }), trungDS) !== 0 || ma(phieuThu({ da_kiem_ngan_chan: `đã kiểm ${maDong}` }), dsThu(trungDS.ds, 25)) !== 3
     || chuaGo(traHoSo([...trungDS.ds, ...dongNC(['trịnh khắc giả'])], 'ZZ 123456, Trịnh Khắc Giả'), maDong).length !== 1

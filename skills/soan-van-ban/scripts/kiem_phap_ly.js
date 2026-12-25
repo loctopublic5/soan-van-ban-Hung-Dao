@@ -194,6 +194,40 @@ function mauChung(cac) {
   return ung.length === 2 && ung.find((x) => ung.every((y) => tieuChiCua(y).every((t) => tieuChiCua(x).includes(t))));
 }
 
+/** Theo đường dẫn trong thư mục nguồn, để hai file A.pdf ở hai thư mục mẫu không chung một phiếu. */
+function filePhieu(vao, nguon, goc) {
+  const ten = nguon ? path.relative(nguon.thuMuc, path.resolve(vao)).replace(/[\\/]+/g, ' - ') : path.basename(vao);
+  return path.join(goc, TM_PHIEU, `${ten.replace(/\.pdf$/i, '')}.json`);
+}
+
+/** Cửa chặn lúc soạn (tao_bo_van_ban.js). null = chưa có phiếu; { duoc, chu[] } = có phiếu, được soạn hay không. */
+function cuaSoan(duLieu, boMau, nguon, goc, danhSach, bayGio) {
+  const file = filePhieu(duLieu.pdf_nguon, nguon, goc);
+  if (!fs.existsSync(file)) return null;
+  const khong = (...chu) => ({ duoc: false, chu: [...chu, `Phiếu: ${file}`] });
+  let phieu;
+  try { phieu = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { return khong(`phiếu hỏng JSON: ${e.message}`); }
+  const co = tieuChiCua(phieu.bo_mau) || [];
+  if (!tieuChiCua(boMau).every((t) => co.includes(t))) return khong(`phiếu kiểm theo thủ tục "${phieu.bo_mau}", đang soạn "${boMau}": đổi tên phiếu cũ, kiểm lại đúng thủ tục`);
+  const r = soat(phieu, danhSach, bayGio);
+  if (r.loi.length) return khong('phiếu chưa điền xong', ...r.loi.slice(0, 5));
+  // Phiếu sót một bên hoặc ghi GCN khác thì kết luận "đủ điều kiện" không phải của hồ sơ đang soạn.
+  const dk = duLieu.du_kien || {};
+  const gon = (s) => hoTen(String(s || '')).normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+  const daTra = new Set(danhSachO((phieu.tra_cuu || {}).nguoi).map(gon));
+  const gcnTra = new Set(danhSachO((phieu.tra_cuu || {}).gcn).flatMap(seriTrong));
+  const sot = [
+    ...Object.values(dk.nguoi || {}).map((x) => (x || {}).ho_ten).filter((x) => x && !daTra.has(gon(x))),
+    ...[(dk.gcn_cu || {}).so, ...[].concat(dk.thua_goc || []).map((g) => (g || {}).gcn_so)].flat().flatMap((x) => seriTrong(String(x || ''))).filter((x) => !gcnTra.has(x)),
+  ];
+  if (sot.length) return khong(`phiếu chưa kiểm: ${[...new Set(sot)].join(', ')} — thêm vào tra_cuu, tra lại rồi soạn`);
+  if (r.ma === 0) return { duoc: true, chu: [r.ket_luan] };
+  // Quy định cũ thì script không bao giờ kết luận được, nên cần lời cán bộ. Các kết luận khác: cán bộ sửa ngay trong phiếu.
+  if (r.quy_dinh_cu && !r.dong.some((d) => d.ket_qua === 'khong_dat') && String(duLieu.da_kiem_phap_ly || '').trim()) return { duoc: true, chu: [`theo quy định cũ, cán bộ quyết: ${duLieu.da_kiem_phap_ly}`] };
+  return khong(r.ket_luan, ...r.dong.filter((d) => ['khong_dat', 'can_xem'].includes(d.ket_qua)).map((d) => `[${KET_QUA[d.ket_qua]}] ${d.ten}: ${d.ly_do}`),
+    ...(r.quy_dinh_cu ? ['Cán bộ quyết soạn thì ghi "da_kiem_phap_ly": "<lời cán bộ, ngày>" vào ho_so.json rồi chạy lại.'] : []));
+}
+
 function main() {
   const { chonBoMau, nguonHoSo } = require('./lam_ngay.js');
   const ts = {};
@@ -213,9 +247,7 @@ function main() {
   const goc = ts.goc || (nguon && nguon.goc);
   if (!goc) dung('Hồ sơ không nằm trong "hs chuyển" hay "hs trả lại": thêm --goc "<thư mục tổng của phòng>".');
 
-  // Theo đường dẫn trong thư mục nguồn, để hai file A.pdf ở hai thư mục mẫu không chung một phiếu.
-  const ten = nguon ? path.relative(nguon.thuMuc, path.resolve(ts.vao)).replace(/[\\/]+/g, ' - ') : path.basename(ts.vao);
-  const file = path.join(goc, TM_PHIEU, `${ten.replace(/\.pdf$/i, '')}.json`);
+  const file = filePhieu(ts.vao, nguon, goc);
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(taoKhung(ts.vao, c.ten), null, 2)}\n`);
@@ -257,5 +289,5 @@ function main() {
   process.exitCode = r.ma;
 }
 
-module.exports = { BO, tieuChiCua, taoKhung, soat, xmlPhieu, mauChung };
+module.exports = { BO, tieuChiCua, taoKhung, soat, xmlPhieu, mauChung, cuaSoan };
 if (require.main === module) main();

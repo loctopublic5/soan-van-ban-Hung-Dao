@@ -486,9 +486,17 @@ function themDoanSau(xml, moc, noiDung) {
   return { xml: ra, so, daCo: false };
 }
 
+/** Lời báo lỗi của script con, đủ mọi dòng (dòng trùng ngăn chặn kèm mã gỡ nằm ở dòng 2 trở đi),
+ *  bỏ phần vết gọi hàm của Node. */
+function loiCon(e) {
+  const dong = String(e.stderr || e.message).split(/\r?\n/).filter((d) => d.trim());
+  const nem = dong.find((d) => /^\w*Error:/.test(d));
+  return nem ? [nem] : dong;
+}
+
 module.exports = {
   docZip, layNoiDung, ghiZip, xuLyDoanDieuKien,
   layCacNutChu, chuPhang, thayChuoi, giuKhoangTrang, cacPhanCoChu,
   boDauXML, themDauXML, kiemTraXML, tinhCRC, tachDoanTheoDau, boDoanKhongApDung,
-  doiDonViM2, doiDonViM2Xml, themDoanSau,
+  doiDonViM2, doiDonViM2Xml, themDoanSau, loiCon,
 };

@@ -43,6 +43,7 @@ const { tronVaoHoSo } = require('./ghep_cau.js');
 const { ghiSo, khoaHoSo, bam } = require('./so_ho_so.js');
 const { docDanhSach, traHoSo, chuaGo, timDanhSach, THU_MUC } = require('./ngan_chan.js');
 const { nguonHoSo } = require('./lam_ngay.js');
+const { cuaSoan, tieuChiCua } = require('./kiem_phap_ly.js');
 
 /** Số chỗ «CẦN ĐIỀN» còn trong một file đã sinh — đếm thẳng trong file, nên tính cả chỗ
  *  thiếu nằm GIỮA một câu ghép (vd. seri GCN chưa in), không chỉ các ô bỏ trống. */
@@ -247,7 +248,7 @@ function main() {
   } else {
     const giaTri = (v) => (v && typeof v === 'object' ? Object.values(v).flatMap(giaTri) : [String(v ?? '')]);
     const chuHoSo = Object.entries(duLieu)
-      .filter(([k, v]) => !k.startsWith('_') && cauHinh[k] !== v && !['pdf_nguon', 'bo_mau', 'da_kiem_ngan_chan'].includes(k))
+      .filter(([k, v]) => !k.startsWith('_') && cauHinh[k] !== v && !['pdf_nguon', 'bo_mau', 'da_kiem_ngan_chan', 'da_kiem_phap_ly'].includes(k))
       .flatMap(([, v]) => giaTri(v)).concat(path.basename(String(duLieu.pdf_nguon || ''))).join('\n');
     const trung = traHoSo(dsNC, chuHoSo, Object.values((duLieu.du_kien || {}).nguoi || {}).map((x) => (x || {}).ho_ten));
     const capNhat = fs.statSync(fileNC).mtime.toLocaleString('vi-VN');
@@ -264,6 +265,19 @@ function main() {
       process.exit(3);
     }
     console.log(`Tra ngăn chặn: ${path.basename(fileNC)} (cập nhật ${capNhat}) — ${trung.length ? `${trung.length} dòng trùng, cán bộ đã xác nhận: ${duLieu.da_kiem_ngan_chan}` : 'không trùng'}`);
+  }
+
+  // Kiểm tra pháp lý: đã có phiếu mà chưa đủ điều kiện thì không sinh văn bản. Trả lại hồ sơ thì không cần phiếu.
+  if (tieuChiCua(tenBoMau)) {
+    const gocPhieu = (nguonHs && nguonHs.goc) || path.dirname(path.resolve(ts['goc-ra']));
+    const cua = duLieu.pdf_nguon && cuaSoan(duLieu, tenBoMau, nguonHs, gocPhieu, fileNC && { file: fileNC, ds: dsNC, luc: fs.statSync(fileNC).mtimeMs }, new Date());
+    if (!cua) console.log('! CHƯA KIỂM TRA PHÁP LÝ — hồ sơ chưa có phiếu: chưa ai xem thẩm quyền, kê biên, thế chấp, điều kiện.');
+    else if (cua.duoc) console.log(`Kiểm tra pháp lý: ${cua.chu[0]}`);
+    else {
+      console.error(`PHÁP LÝ CHƯA ĐẠT — không sinh văn bản: ${cua.chu.join('\n  ')}`);
+      vaoSo(ts, duLieu, { ro, bo_mau: tenBoMau, trang_thai: 'hong', ly_do: `pháp lý: ${cua.chu[0]}` });
+      process.exit(3);
+    }
   }
 
   // Mã hồ sơ nằm ở hệ thống một cửa, không có trong bản scan. Khi chưa có mã, đặt tên

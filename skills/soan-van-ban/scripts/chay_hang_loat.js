@@ -29,6 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { loiCon } = require('./docx_lib.js');
 const { sinhLenhDonDep } = require('./don_dep_lib.js');
 
 function docThamSo(argv) {
@@ -84,7 +85,9 @@ function main() {
     if (khai.bo_mau === 'CHUA_CO_MAU') { bo(`rổ "${ro}" chưa có mẫu`); continue; }
     if (!fs.existsSync(fileDuLieu)) { bo(`thiếu file dữ liệu ${tenGoc}.json`); continue; }
 
-    const duLieu = JSON.parse(fs.readFileSync(fileDuLieu, 'utf8'));
+    let duLieu;
+    try { duLieu = JSON.parse(fs.readFileSync(fileDuLieu, 'utf8').replace(/^\uFEFF/, '')); }
+    catch (e) { bo(`${tenGoc}.json hỏng: ${e.message}`); continue; }
     // Rổ do skill phân loại quyết định — file dữ liệu không được nói khác.
     if (duLieu.ro_du_lieu && duLieu.ro_du_lieu !== ro) {
       bo(`file dữ liệu ghi rổ "${duLieu.ro_du_lieu}" khác nhật ký "${ro}"`); continue;
@@ -106,10 +109,10 @@ function main() {
         '--goc-ra', ts['goc-ra'],
         '--goc-ra-may', gocRaMay,
         '--lenh-don', path.join(ts['goc-ra'], '.chuyen_ban_scan.tam'),
-      ], { encoding: 'utf8' });
+      ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (e) {
       fs.unlinkSync(tam);
-      bo(`lỗi khi sinh văn bản: ${String(e.stderr || e.message).split('\n')[0]}`);
+      bo(`lỗi khi sinh văn bản: ${loiCon(e).join(' / ')}`);
       continue;
     }
     fs.unlinkSync(tam);
