@@ -13,12 +13,14 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { docDanhSach, traHoSo, chuaGo, seriTrong, timDanhSach } = require('./ngan_chan.js');
+const { docDanhSach, traHoSo, chuaGo, seriTrong, thuaTrong, timDanhSach } = require('./ngan_chan.js');
 
 const L = require('./docx_lib.js');
+const { boDau } = require('./lam_ngay.js');
 const BO = require('../assets/tieu_chi_phap_ly.json');
 const TM_PHIEU = 'kiểm tra pháp lý';
 const HAN_TRA = 3; // ngày: tra thứ Sáu, soạn thứ Hai vẫn dùng được; lâu hơn thì có thể đã có công văn ngăn chặn mới
+const laBaoDam = (boMau) => (BO.thu_tuc[boMau] || []).includes('bao_dam');
 const CHUA_TRA = /(chưa|không)\s+(ai\s+|có\s+|được\s+)*(tra|hỏi|kiểm|xác|xem)/iu;
 const KET_QUA = { dat: 'Đạt', khong_dat: 'KHÔNG ĐẠT', can_xem: 'CẦN XEM', khong_ap_dung: 'Không áp dụng' };
 const TEN_KQ = { ...KET_QUA, chua_kiem: 'Chưa kiểm' }; // chua_kiem chỉ do script đặt khi dừng sớm
@@ -26,7 +28,7 @@ const NHOM = { tham_quyen: 'I. THẨM QUYỀN', ngan_chan: 'II. NGĂN CHẶN', d
 
 const tieuChiCua = (boMau) => {
   const nhom = BO.thu_tuc[boMau];
-  return nhom && BO.tieu_chi.filter((t) => !t.ap_dung || t.ap_dung.some((n) => nhom.includes(n)));
+  return nhom && BO.tieu_chi.filter((t) => (!t.ap_dung || t.ap_dung.some((n) => nhom.includes(n))) && !(t.tru || []).some((n) => nhom.includes(n)));
 };
 const canCuChu = (t) => Object.entries(t.can_cu)
   .map(([ma, d]) => `${BO.van_ban[ma].ten}: ${/^\d/.test(d) ? 'Điều ' : ''}${d}`).join('; ');
@@ -43,16 +45,37 @@ const isoMay = (d) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().sl
 const danhSachO = (x) => (Array.isArray(x) ? x.map((s) => String(s || '').trim()).filter(Boolean) : []);
 const hoTen = (s) => s.split(/[,;(\d]/)[0].replace(/^\s*(hộ\s+)?(ông|bà)\s+/iu, '').trim();
 
+/** Ngày tra mới nhất (iso) trong các nguồn có cán bộ hoặc CSDL xác nhận; '' nếu không có. */
+const ngayTraCuoi = (nguon, homNay) => nguon.filter((x) => /cán bộ|csdl|cơ sở dữ liệu/iu.test(x) && !CHUA_TRA.test(x))
+  .flatMap((x) => (x.match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || []).map(ngayVN)).filter((x) => x && x <= homNay).sort().pop() || '';
+// Hồ sơ thế chấp giải quyết trong ngày nên phải tra trong ngày.
+const hanTra = (boMau) => (laBaoDam(boMau) ? 0 : HAN_TRA);
+const conMoi = (ngay, bayGio, boMau) => (new Date(isoMay(bayGio)) - new Date(ngay)) / 864e5 <= hanTra(boMau);
+
+/** tra_cuu.thua ghi "19/5" (thửa/tờ) hoặc "thửa 19 tờ 5". */
+const thuaCua = (phieu) => danhSachO((phieu.tra_cuu || {}).thua).flatMap((x) => (/^\d+\s*\/\s*\d+$/.test(x) ? [x.split('/').map(Number).join('/')] : thuaTrong(x)));
+const traPhieu = (phieu, ds) => {
+  const nguoi = danhSachO((phieu.tra_cuu || {}).nguoi);
+  return traHoSo(ds, [...danhSachO((phieu.tra_cuu || {}).gcn), ...nguoi].join('\n'), nguoi.map(hoTen), thuaCua(phieu));
+};
+
 /** Tra danh sách ngăn chặn. Không tra được, tra thiếu hay danh sách cũ đều là "Cần xem", không bao giờ là "Đạt". */
 function traNganChan(phieu, danhSach, bayGio) {
-  if (!danhSach) return { ket_qua: 'can_xem', ly_do: 'chưa có danh sách trong thư mục "ngăn chặn": lấy danh sách mới rồi chạy lại' };
+  if (!danhSach) {
+    // Chưa có file danh sách thì cán bộ tự kiểm được, nhưng phải có tên người và ngày còn mới.
+    const loi = String(phieu.da_kiem_ngan_chan || '').normalize('NFC').trim();
+    const ngay = ngayTraCuoi([loi], isoMay(bayGio));
+    if (/[Cc]án bộ\s+\p{Lu}/u.test(loi) && ngay && conMoi(ngay, bayGio, phieu.bo_mau)) return { ket_qua: 'dat', ly_do: 'chưa có danh sách, cán bộ tự kiểm', nguon: [loi], tu_kiem: true };
+    return { ket_qua: 'can_xem', ly_do: 'chưa có danh sách trong thư mục "ngăn chặn": lấy danh sách rồi chạy lại, hoặc cán bộ tự kiểm rồi ghi da_kiem_ngan_chan: "Cán bộ <họ tên> đã tự kiểm dd/mm/yyyy"' };
+  }
   const ten = path.basename(danhSach.file);
   const gcn = danhSachO((phieu.tra_cuu || {}).gcn);
-  const nguoi = danhSachO((phieu.tra_cuu || {}).nguoi);
-  const trung = traHoSo(danhSach.ds, [...gcn, ...nguoi].join('\n'), nguoi.map(hoTen));
+  const trung = traPhieu(phieu, danhSach.ds);
   const con = chuaGo(trung, phieu.da_kiem_ngan_chan);
-  if (con.length) return { ket_qua: 'khong_dat', ly_do: con.map((d) => `[${d.ma}] trùng ${d.khop}, "${d.trang}" dòng ${d.dong}: ${d.mo_ta}`).join(' | '), nguon: [ten] };
+  if (con.length) return { ket_qua: con.some((d) => !d.nghi) ? 'khong_dat' : 'can_xem', ly_do: con.map((d) => `[${d.ma}] ${d.nghi ? 'NGHI trùng' : 'trùng'} ${d.khop}, "${d.trang}" dòng ${d.dong}: ${d.mo_ta}`).join(' | '), nguon: [ten] };
   const kq = trung.length ? `cán bộ đã kiểm ${trung.length} dòng trùng: ${phieu.da_kiem_ngan_chan}` : `không trùng dòng nào trong ${danhSach.ds.length} dòng`;
+  const boQua = danhSach.ds.bo_qua || [];
+  const conDo = boQua.length ? `; ${boQua.length} dòng máy không so được, cán bộ tự dò: dòng ${boQua.slice(0, 20).map((x) => x.dong).join(', ')}` : '';
   if (!danhSach.ds.length) return { ket_qua: 'can_xem', ly_do: `${ten} không đọc được dòng nào` };
   // Trang không có cột họ tên: cán bộ dò xong thì ghi tên trang trong ngoặc kép vào da_kiem_ngan_chan.
   const thieu = (danhSach.ds.canh_bao || []).filter((x) => !x.trang || !String(phieu.da_kiem_ngan_chan || '').includes(`"${x.trang}"`));
@@ -61,7 +84,9 @@ function traNganChan(phieu, danhSach, bayGio) {
   if (gio >= 24) return { ket_qua: 'can_xem', ly_do: `${kq}, nhưng danh sách đã cũ ${gio} giờ: lấy danh sách mới rồi chạy lại` };
   const la = gcn.filter((x) => !seriTrong(x).length);
   if (la.length) return { ket_qua: 'can_xem', ly_do: `không nhận ra số GCN "${la.join('", "')}": ghi đúng chữ cái và số in trên bìa, mỗi GCN một dòng` };
-  return { ket_qua: 'dat', ly_do: kq, nguon: [ten] };
+  // Có dòng chỉ ghi thửa đất thì phiếu phải có thửa mới so được.
+  if (danhSach.ds.some((d) => (d.thua || []).length && !d.seri.length) && !thuaCua(phieu).length) return { ket_qua: 'can_xem', ly_do: 'danh sách có dòng chỉ ghi thửa đất: ghi tra_cuu.thua dạng "thửa/tờ", vd. ["19/5"], rồi chạy lại' };
+  return { ket_qua: 'dat', ly_do: kq + conDo, nguon: [ten] };
 }
 
 /** Soát phiếu và kết luận: { loi[], canh_bao[], dong[], ket_luan, ma }. bayGio: Date. */
@@ -70,6 +95,7 @@ function soat(phieu, danhSach, bayGio) {
   const loiTra = [];
   const canh_bao = [];
   const homNay = isoMay(bayGio);
+  const viec = ((BO.thu_tuc_rieng[phieu.bo_mau] || {}).cho_mau || ['']).length ? 'soạn' : 'đăng ký'; // thủ tục không có mẫu văn bản thì không nói "soạn"
   const chuan = tieuChiCua(phieu.bo_mau);
   if (!chuan) return { loi: [`bo_mau "${phieu.bo_mau}" không có trong tieu_chi_phap_ly.json`], canh_bao, dong: [], ma: 1 };
   const nhom = BO.thu_tuc[phieu.bo_mau];
@@ -96,48 +122,53 @@ function soat(phieu, danhSach, bayGio) {
     if (dungSom && (!p || !p.ket_qua || (t.tu_dong && p.ket_qua !== 'khong_dat' && loiTra.length))) return { ...t, ket_qua: 'chua_kiem', ly_do: 'đã dừng sớm', nguon: [] };
     if (!p) { loi.push(`thiếu tiêu chí ${t.ma} (${t.ten}): thêm vào phiếu rồi điền. Cách kiểm: ${t.cach_kiem}`); return null; }
     const nguon = (Array.isArray(p.nguon) ? p.nguon : [p.nguon]).map((x) => String(x || '').trim()).filter(Boolean);
+    // Một lần tra CSDL dùng chung cho mọi tiêu chí phải tra; từng tiêu chí vẫn phải tự ghi kết quả.
+    if (t.can_bo_tra && p.ket_qua === 'dat' && String(phieu.tra_csdl || '').trim()) nguon.push(String(phieu.tra_csdl).trim());
     if (!KET_QUA[p.ket_qua]) { loi.push(`${t.ma}: ket_qua phải là ${Object.keys(KET_QUA).join(' | ')}`); return null; }
     if (!String(p.ly_do || '').trim()) loi.push(`${t.ma}: thiếu ly_do`);
     if (['dat', 'khong_dat'].includes(p.ket_qua) && !nguon.length) loi.push(`${t.ma}: "${KET_QUA[p.ket_qua]}" phải có nguon (trang hồ sơ, CSDL, lời cán bộ); chưa có thì ghi can_xem`);
     let ngayTra = '';
     if (p.ket_qua === 'dat' && t.can_bo_tra) {
-      ngayTra = nguon.filter((x) => /cán bộ|csdl|cơ sở dữ liệu/iu.test(x) && !CHUA_TRA.test(x))
-        .flatMap((x) => (x.match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || []).map(ngayVN)).filter((x) => x && x <= homNay).sort().pop() || '';
+      ngayTra = ngayTraCuoi(nguon, homNay);
       if (!ngayTra) loi.push(`${t.ma}: bản scan không chứng minh được, "Đạt" phải có nguon "Cán bộ … tra dd/mm/yyyy" hoặc "CSDL … tra dd/mm/yyyy"; chưa hỏi thì ghi can_xem`);
     }
-    if (p.ket_qua === 'khong_ap_dung' && ['tham_quyen', 'ngan_chan'].includes(t.nhom)) loi.push(`${t.ma}: nhóm thẩm quyền, ngăn chặn không được ghi khong_ap_dung`);
+    if (p.ket_qua === 'khong_ap_dung' && (t.bat_buoc || ['tham_quyen', 'ngan_chan'].includes(t.nhom))) loi.push(`${t.ma}: thẩm quyền, ngăn chặn, thế chấp không được ghi khong_ap_dung`);
     let kq = p.ket_qua;
     let lyDo = String(p.ly_do || '');
-    if (ngayTra && (new Date(homNay) - new Date(ngayTra)) / 864e5 > HAN_TRA) {
+    if (ngayTra && !conMoi(ngayTra, bayGio, phieu.bo_mau)) {
       kq = 'can_xem';
-      lyDo += ` · cán bộ tra đã quá ${HAN_TRA} ngày (${ngayTra.split('-').reverse().join('/')}): tra lại rồi ghi ngày mới`;
+      lyDo += ` · ${laBaoDam(phieu.bo_mau) ? 'thế chấp phải tra trong ngày giải quyết' : `cán bộ tra đã quá ${HAN_TRA} ngày`} (${ngayTra.split('-').reverse().join('/')}): tra lại rồi ghi ngày mới`;
     }
     const het = Object.keys(t.can_cu).filter((m) => BO.van_ban[m].het_hieu_luc && homNay >= BO.van_ban[m].het_hieu_luc);
     if (p.ket_qua === 'dat' && het.length) {
       kq = 'can_xem';
       lyDo += ` · căn cứ đã hết hiệu lực: ${het.map((m) => BO.van_ban[m].ten).join(', ')}, tra văn bản thay thế`;
     }
+    if (t.khong_chan && kq === 'khong_dat') kq = 'can_xem';
+    if (t.khong_chan && kq === 'can_xem') canh_bao.push(`làm song song, không chặn ${viec} — ${t.ten}: ${lyDo}`);
+    if (p.tu_kiem) canh_bao.push(`chưa có danh sách ngăn chặn, dựa vào lời cán bộ: ${nguon[0]}`);
     return { ...t, ket_qua: kq, ly_do: lyDo, nguon };
   }).filter(Boolean);
 
   if ((bayGio - new Date(BO.ngay_kiem)) / 864e5 > 30) canh_bao.push(`bộ tiêu chí kiểm hiệu lực lần cuối ${BO.ngay_kiem}, quá 30 ngày: kiểm lại văn bản trước khi dẫn`);
   const qd105 = BO.van_ban.qd_105_2026_hn;
-  const quyDinhCu = tiepNhan < qd105.hieu_luc_tu;
+  const baoDam = laBaoDam(phieu.bo_mau);
+  const quyDinhCu = !baoDam && tiepNhan < qd105.hieu_luc_tu;
   if (loi.length) return { loi, canh_bao, dong, ma: 1 };
 
-  const co = (kq, nhom) => dong.some((d) => d.ket_qua === kq && (!nhom || d.nhom === nhom));
+  const co = (kq, nhom) => dong.some((d) => d.ket_qua === kq && !d.khong_chan && (!nhom || d.nhom === nhom));
   const [ket_luan, ma] = quyDinhCu && !co('khong_dat', 'ngan_chan') ? ['HỒ SƠ TIẾP NHẬN TRƯỚC 25/7/2026: theo quy định cũ (QĐ 105 Điều 2), phiếu này dẫn quy định mới nên không kết luận được, cán bộ quyết', 3]
     : !quyDinhCu && co('khong_dat', 'tham_quyen') ? ['KHÔNG THUỘC THẨM QUYỀN CHI NHÁNH: không soạn, cán bộ quyết nơi chuyển', 3]
     : co('khong_dat', 'ngan_chan') ? ['BỊ NGĂN CHẶN: dừng hồ sơ, báo cán bộ', 3]
-      : co('khong_dat') ? ['CHƯA ĐỦ ĐIỀU KIỆN: cán bộ quyết trả lại hay bổ sung', 3]
-        : co('can_xem') ? [`CÒN ${dong.filter((d) => d.ket_qua === 'can_xem').length} ĐIỂM CÁN BỘ PHẢI XEM: chưa soạn`, 3]
-          : ['ĐỦ ĐIỀU KIỆN để soạn', 0];
+      : co('khong_dat') ? [baoDam ? 'CÓ CĂN CỨ TỪ CHỐI ĐĂNG KÝ: cán bộ quyết; từ chối thì lập văn bản nêu căn cứ theo NĐ 99 Điều 15, trong ngày làm việc' : 'CHƯA ĐỦ ĐIỀU KIỆN: cán bộ quyết trả lại hay bổ sung', 3]
+        : co('can_xem') ? [`CÒN ${dong.filter((d) => d.ket_qua === 'can_xem' && !d.khong_chan).length} ĐIỂM CÁN BỘ PHẢI XEM: chưa ${viec}`, 3]
+          : [`ĐỦ ĐIỀU KIỆN để ${viec}`, 0];
   return { loi, canh_bao, dong, ket_luan, ma, quy_dinh_cu: quyDinhCu };
 }
 
 function taoKhung(vao, boMau) {
   return {
-    ho_so: path.resolve(vao), bo_mau: boMau, ngay_tiep_nhan: '', tra_cuu: { gcn: [], nguoi: [] }, da_kiem_ngan_chan: '',
+    ho_so: path.resolve(vao), bo_mau: boMau, ngay_tiep_nhan: '', tra_cuu: { gcn: [], nguoi: [], thua: [] }, tra_csdl: '', da_kiem_ngan_chan: '',
     tieu_chi: tieuChiCua(boMau).filter((t) => !t.tu_dong)
       .map((t) => ({ ma: t.ma, ten: t.ten, cach_kiem: t.cach_kiem, can_cu: canCuChu(t), ket_qua: '', ly_do: '', nguon: [] })),
   };
@@ -173,7 +204,7 @@ function xmlPhieu(phieu, r, thuTuc, ngayKiem) {
     doan(chu('Đề xuất: ', { b: true }) + chu(r.ket_luan, { b: true })),
     bang(COT, [`<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${hang.map((h, i) => o(COT[i], doan(chu(h, { ...nho, b: true }), 'center'))).join('')}</w:tr>`, ...than], true),
     ...(daKiem.length < r.dong.length ? [doan(chu(`Dừng sớm, còn ${r.dong.length - daKiem.length} tiêu chí chưa kiểm.`, { i: true }))] : []),
-    ...(r.quy_dinh_cu ? [] : [doan(chu('Thời hạn giải quyết (QĐ 105, tính từ khi đủ hồ sơ, không tính thời gian làm nghĩa vụ tài chính):', { b: true })), ...thoiHan(phieu.bo_mau).map((x) => doan(chu(`- ${x}`)))]),
+    ...(r.quy_dinh_cu ? [] : [doan(chu(`Thời hạn giải quyết${ghiChuHan(phieu.bo_mau)}:`, { b: true })), ...thoiHan(phieu.bo_mau).map((x) => doan(chu(`- ${x}`)))]),
     ...r.canh_bao.map((x) => doan(chu(`Lưu ý: ${x}`, { i: true }))),
     doan(chu('Ý kiến của cán bộ thụ lý: ', { b: true }) + chu('.'.repeat(75)), 'left', '<w:keepNext/>'),
     doan(chu('.'.repeat(120)), 'left', '<w:keepNext/>'),
@@ -183,7 +214,11 @@ function xmlPhieu(phieu, r, thuTuc, ngayKiem) {
 }
 
 /** Hồ sơ chuyển quyền, đính chính có cấp GCN mới vẫn theo thời hạn của thủ tục chính, không theo mục VI. */
-const thoiHan = (boMau) => BO.thu_tuc[boMau].filter((n, _, ds) => n !== 'cap_doi' || ds.length === 1).map((n) => BO.thoi_han[n]);
+const thoiHan = (boMau) => BO.thu_tuc[boMau].filter((n, _, ds) => n !== 'cap_doi' || ds.length === 1).map((n) => BO.thoi_han[n]).filter(Boolean);
+const ghiChuHan = (boMau) => (laBaoDam(boMau) ? '' : ' (QĐ 105, tính từ khi đủ hồ sơ, không tính thời gian làm nghĩa vụ tài chính)');
+
+/** Thủ tục chưa có mẫu văn bản (thế chấp, đổi thông tin, bản án…): khớp cả tên gọi, để "chuyển nhượng đang thế chấp" không rơi vào đây. */
+const thuTucRieng = (nhap) => Object.keys(BO.thu_tuc_rieng).find((k) => k === nhap || new RegExp(`^(${BO.thu_tuc_rieng[k].goi})$`).test(boDau(nhap)));
 
 /**
  * Lúc kiểm pháp lý chưa cần biết in trang 4 hay cấp GCN mới: "thừa kế", "chuyển nhượng", "đính chính" lấy bộ
@@ -208,7 +243,8 @@ function cuaSoan(duLieu, boMau, nguon, goc, danhSach, bayGio) {
   let phieu;
   try { phieu = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { return khong(`phiếu hỏng JSON: ${e.message}`); }
   const co = tieuChiCua(phieu.bo_mau) || [];
-  if (!tieuChiCua(boMau).every((t) => co.includes(t))) return khong(`phiếu kiểm theo thủ tục "${phieu.bo_mau}", đang soạn "${boMau}": đổi tên phiếu cũ, kiểm lại đúng thủ tục`);
+  const choMau = (BO.thu_tuc_rieng[phieu.bo_mau] || {}).cho_mau || [];
+  if (!choMau.includes(boMau) && !tieuChiCua(boMau).every((t) => co.includes(t))) return khong(`phiếu kiểm theo thủ tục "${phieu.bo_mau}", đang soạn "${boMau}": đổi tên phiếu cũ, kiểm lại đúng thủ tục`);
   const r = soat(phieu, danhSach, bayGio);
   if (r.loi.length) return khong('phiếu chưa điền xong', ...r.loi.slice(0, 5));
   // Phiếu sót một bên hoặc ghi GCN khác thì kết luận "đủ điều kiện" không phải của hồ sơ đang soạn.
@@ -235,13 +271,14 @@ function main() {
   const dung = (s) => { console.error(s); process.exit(2); };
   if (!ts.vao || !ts['bo-mau']) dung('Cần --vao "<hồ sơ>" và --bo-mau "<tên mẫu>".');
   if (!fs.existsSync(ts.vao)) dung(`Không thấy hồ sơ: ${ts.vao}`);
-  const c = chonBoMau(require('../assets/ban_do_ro_mau.json'), ts['bo-mau']);
+  const rieng = thuTucRieng(ts['bo-mau']);
+  const c = rieng ? { ten: rieng } : chonBoMau(require('../assets/ban_do_ro_mau.json'), ts['bo-mau']);
   const chung = !c.ten && mauChung(c.cac);
   if (chung) {
     c.ten = chung;
     if (c.cac.some((x) => /thua/.test(x))) console.log(`Kiểm "${ts['bo-mau']}" nguyên thửa. Hồ sơ có tách thửa thì ghi rõ, vd. "tách thửa ${ts['bo-mau']}".`);
   }
-  if (!c.ten) dung(`Không chọn được mẫu từ "${ts['bo-mau']}"${c.cac ? `; khớp: ${c.cac.join(', ')}` : ''}. Xem tên: node lam_ngay.js --bo-mau ?`);
+  if (!c.ten) dung(`Không chọn được mẫu từ "${ts['bo-mau']}"${c.cac ? `; khớp: ${c.cac.join(', ')}` : ''}. Xem tên: node lam_ngay.js --bo-mau ?\nThủ tục chỉ có phiếu, không có mẫu văn bản: ${Object.values(BO.thu_tuc_rieng).map((x) => x.ten).join('; ')}.`);
   if (!tieuChiCua(c.ten)) dung(`"${c.ten}" là mẫu trả lại: kiểm tra theo thủ tục người dân xin làm (vd. "tách thửa tặng cho").`);
   const nguon = nguonHoSo(ts.vao);
   const goc = ts.goc || (nguon && nguon.goc);
@@ -274,7 +311,7 @@ function main() {
       if (['khong_dat', 'can_xem'].includes(d.ket_qua)) console.log(`      căn cứ: ${canCuChu(d)}`);
     }
   }
-  if (!r.quy_dinh_cu) console.log(`\nTHỜI HẠN GIẢI QUYẾT (QĐ 105, nhận ${phieu.ngay_tiep_nhan}; tính từ khi đủ hồ sơ, không tính thời gian làm nghĩa vụ tài chính)\n  ${thoiHan(phieu.bo_mau).join('\n  ')}`);
+  if (!r.quy_dinh_cu) console.log(`\nTHỜI HẠN GIẢI QUYẾT, nhận ${phieu.ngay_tiep_nhan}${ghiChuHan(phieu.bo_mau)}\n  ${thoiHan(phieu.bo_mau).join('\n  ')}`);
   for (const x of r.canh_bao) console.log(`\n! ${x}`);
   console.log(`\nKẾT LUẬN (máy đề xuất, cán bộ quyết): ${r.ket_luan}\nPhiếu: ${file}`);
   const fIn = file.replace(/\.json$/, '.docx');
@@ -289,5 +326,5 @@ function main() {
   process.exitCode = r.ma;
 }
 
-module.exports = { BO, tieuChiCua, taoKhung, soat, xmlPhieu, mauChung, cuaSoan };
+module.exports = { TM_PHIEU, traPhieu, traNganChan, BO, tieuChiCua, taoKhung, soat, xmlPhieu, mauChung, thuTucRieng, cuaSoan };
 if (require.main === module) main();

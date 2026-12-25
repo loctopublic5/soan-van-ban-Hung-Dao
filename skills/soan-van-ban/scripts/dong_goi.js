@@ -160,7 +160,7 @@ function kiem(dsFile) {
     || traHoSo(dongNC(['trịnh khắc giả']), 'TRỊNH KHẮC GIẢ\nCăn cước').length !== 1
     || ['Trịnh Khắc Giả Lương Thị Khác', 'Trịnh Khắc Giả Sinh năm 1970', 'Trịnh Khắc Giả CCCD 1'].some((s) => traHoSo(dongNC(['trịnh khắc giả']), s).length !== 1)
     || ['ZZ-123456', 'ZZ.123456', 'ZZ 123 456', 'ZZ 0123456'].some((s) => traHoSo(dongNC([], ['ZZ123456']), s).length !== 1)
-    || traHoSo(dongNC([], ['ZZ123456']), 'ZZ 1234567').length || traHoSo(dongNC([], ['Z123456']), 'ZZ 123456').length
+    || traHoSo(dongNC([], ['ZZ123456']), 'ZZ 1234567').length || !traHoSo(dongNC([], ['Z123456']), 'ZZ 123456').every((d) => d.nghi)
     || traHoSo(dongNC([], [], ['987654321098']), 'CCCD 987 654 321 098').length !== 1
     || ['Ông Trịnh Khắc Hoà', 'Triịnh Khắc Hoà', 'Trịnh Khăắc Hoà', 'TRỊNH KHẮC HOÀ', 'Trịnh Khắc Hòa - SN 1960', '1. Lương Thị Khác 2. Trịnh Khắc Hoà', 'Lương Thị Khác vợ ông Trịnh Khắc Hoà']
       .some((o) => traHoSo(dongNC(tenTrongO(o)), 'ông Trịnh Khắc Hòa, thửa 1').length !== 1)
@@ -168,13 +168,15 @@ function kiem(dsFile) {
     loi.push('ngan_chan.js không còn khớp đúng số GCN, số giấy tờ, họ tên');
   }
 
+  for (const x of require('./ra_soat_ngan_chan.js').chayCase()) if (x.duoc !== x.mong) loi.push(`ngăn chặn, tình huống "${x.ten}": ra ${x.duoc}, phải là ${x.mong}`);
+
   // Lỗi của script con phải in đủ: dòng trùng ngăn chặn và mã gỡ nằm ở dòng 2 trở đi.
   if (require('./docx_lib.js').loiCon({ stderr: 'NGĂN CHẶN: trùng 1 dòng\n  dòng 5 [NC-1]\n' }).length !== 2) loi.push('loiCon() làm mất dòng báo lỗi');
 
   // Kiểm tra pháp lý: chưa ai xác nhận mà ra "đủ điều kiện" là soạn văn bản cho hồ sơ bị chặn.
   const PL = require('./kiem_phap_ly.js');
   for (const [ten, bo] of Object.entries(banDo.bo_mau)) if (bo.nhom !== 'tra-lai' && !PL.BO.thu_tuc[ten]) loi.push(`tieu_chi_phap_ly.json chưa khai thủ tục ${ten}`);
-  for (const n of new Set(Object.values(PL.BO.thu_tuc).flat())) if (!PL.BO.thoi_han[n]) loi.push(`tieu_chi_phap_ly.json chưa có thoi_han cho ${n}`);
+  for (const n of new Set(Object.values(PL.BO.thu_tuc).flat())) if (!PL.BO.thoi_han[n] && !/^the_chap_/.test(n)) loi.push(`tieu_chi_phap_ly.json chưa có thoi_han cho ${n}`);
   for (const t of PL.BO.tieu_chi) for (const m of Object.keys(t.can_cu)) if (!PL.BO.van_ban[m]) loi.push(`tieu_chi_phap_ly.json: ${t.ma} dẫn văn bản chưa khai ${m}`);
   const nay = new Date('2026-12-24T03:00:00Z');
   const traThu = { gcn: ['ZZ 123456'], nguoi: ['Trịnh Khắc Giả', 'bà Lương Hà, 1'] };
@@ -196,10 +198,14 @@ function kiem(dsFile) {
     return PL.cuaSoan({ pdf_nguon: 'x.pdf', du_kien: dk, ...hs }, mau, null, gocThu, sach, nay).duoc;
   };
   const cu = phieuThu({ ngay_tiep_nhan: '24/07/2026' });
+  const phieuTT = phieuThu(); // phiếu đổi thông tin soạn bằng mẫu đính chính
+  phieuTT.bo_mau = 'doi-thong-tin';
+  phieuTT.tieu_chi = PL.taoKhung('x.pdf', 'doi-thong-tin').tieu_chi.map((t) => ({ ...t, ket_qua: 'dat', ly_do: 'x', nguon: ['Cán bộ tra CSDL 23/12/2026'] }));
   if (!cua(phieuThu(), { nguoi: { a: { ho_ten: 'Trịnh Khắc Giả' } }, gcn_cu: { so: 'ZZ 123456' } })
     || cua(phieuThu({}, { nc_ke_bien: { ket_qua: 'khong_dat' } }), {}, { da_kiem_phap_ly: 'cho soạn' }) || cua(phieuThu({}, { nc_ke_bien: { ket_qua: 'can_xem' } }))
     || cua(phieuThu(), {}, {}, 'hop-thua') || cua(phieuThu(), { nguoi: { a: { ho_ten: 'Lương Thị Mới' } } }) || cua(phieuThu(), { gcn_cu: { so: ['YY 654321'] } })
     || cua(cu) || !cua(cu, {}, { da_kiem_phap_ly: 'cán bộ cho soạn' })
+    || !cua(phieuTT, {}, {}, 'dinh-chinh-trang-4') || cua(phieuTT)
     || PL.cuaSoan({ pdf_nguon: 'y.pdf' }, 'hop-thua', null, gocThu, sach, nay) !== null) loi.push('cuaSoan() cho soạn hồ sơ chưa đạt pháp lý, hoặc chặn hồ sơ đã đạt');
   fs.rmSync(gocThu, { recursive: true, force: true });
   // Lọc trang: hai trang giống hệt và trang chỉ có một dấu nhỏ phải còn đủ, chỉ trang trắng bị bỏ.
@@ -231,6 +237,33 @@ function kiem(dsFile) {
     || ma(phieuThu(), dsThu(sach.ds, -24 * 70), new Date('2027-03-01T03:00:00Z')) !== 3) {
     loi.push('kiem_phap_ly.js không còn chặn đúng hồ sơ trái thẩm quyền, bị ngăn chặn hay chưa ai xác nhận');
   }
+
+  // Chưa có danh sách: cán bộ tự kiểm có tên và ngày thì đi tiếp. Quá hạn 30 ngày chỉ nhắc. Thiếu đồng ý của ngân hàng là giấy tờ bổ sung được.
+  const tuKiem = (chu) => phieuThu({ da_kiem_ngan_chan: chu });
+  const r30 = PL.soat(phieuThu({}, { hs_30_ngay: { ket_qua: 'can_xem' } }), sach, nay);
+  if (ma(tuKiem('Cán bộ Trịnh Khắc Giả đã tự kiểm 23/12/2026'), null) !== 0 || ma(tuKiem('đã tự kiểm 23/12/2026'), null) !== 3
+    || ma(tuKiem('Cán bộ Trịnh Khắc Giả đã tự kiểm 20/12/2026'), null) !== 3 || ma(tuKiem('Cán bộ Trịnh Khắc Giả đã tự kiểm 23/12/2026'), trungDS) !== 3
+    || r30.ma !== 0 || !r30.canh_bao.length || !/^CHƯA ĐỦ/.test(PL.soat(phieuThu({}, { nc_the_chap: { ket_qua: 'khong_dat' } }), sach, nay).ket_luan)
+    || ma(phieuThu({}, { nc_the_chap: { ket_qua: 'khong_ap_dung' } }), sach) !== 1
+    || ma(phieuThu({ tra_csdl: 'Cán bộ Giả tra CSDL 23/12/2026' }, { nc_ke_bien: { nguon: [] } }), sach) !== 0) {
+    loi.push('kiem_phap_ly.js: tự kiểm ngăn chặn, hạn 30 ngày, thế chấp hoặc tra_csdl không còn đúng');
+  }
+  // Giao dịch bảo đảm: phiếu riêng, tra trong ngày, một bên là đủ, không theo mốc QĐ 105.
+  const phieuTC = (ten, sua = {}, ngay = '24/12/2026') => {
+    const p = { ...PL.taoKhung('x.pdf', ten), ngay_tiep_nhan: '24/12/2026', tra_cuu: { gcn: ['ZZ 123456'], nguoi: ['Trịnh Khắc Giả'] }, tra_csdl: `Cán bộ Giả tra CSDL ${ngay}` };
+    p.tieu_chi = p.tieu_chi.map((t) => ({ ...t, ket_qua: 'dat', ly_do: 'x', nguon: ['PDF tr. 1'], ...sua[t.ma] }));
+    return p;
+  };
+  for (const ten of ['dang-ky-the-chap', 'thay-doi-the-chap', 'xoa-the-chap']) {
+    const maTC = PL.tieuChiCua(ten).map((t) => t.ma);
+    if (ma(phieuTC(ten), sach) !== 0 || ma(phieuTC(ten, {}, '23/12/2026'), sach) !== 3 || maTC.some((x) => !/^(bd_|nc_danh_sach$)/.test(x))
+      || !/Điều 15/.test(PL.soat(phieuTC(ten, { bd_ho_so: { ket_qua: 'khong_dat' } }), sach, nay).ket_luan)) loi.push(`kiem_phap_ly.js: phiếu ${ten} không còn đúng`);
+  }
+  const goi = { 'đăng ký thế chấp': 'dang-ky-the-chap', 'thế chấp': 'dang-ky-the-chap', 'xóa thế chấp': 'xoa-the-chap', 'giải chấp': 'xoa-the-chap', 'thay đổi thế chấp': 'thay-doi-the-chap',
+    'xử lý tài sản thế chấp': 'thay-doi-theo-van-ban', 'bản án': 'thay-doi-theo-van-ban', 'đổi tên': 'doi-thong-tin', 'xóa ghi nợ': 'xoa-ghi-no',
+    'chuyển nhượng': undefined, 'chuyển nhượng đang thế chấp': undefined, 'tách thửa tặng cho': undefined, 'chuyển đổi': undefined, 'xóa nợ': undefined };
+  for (const [x, dung] of Object.entries(goi)) if (PL.thuTucRieng(x) !== dung) loi.push(`kiem_phap_ly.js: "${x}" ra thủ tục ${PL.thuTucRieng(x)}, phải là ${dung}`);
+  for (const x of Object.keys(banDo.bo_mau)) if ([x, ...(banDo.bo_mau[x].ten_goi_khac || [])].map(PL.thuTucRieng).some((r) => r && !PL.BO.thu_tuc_rieng[r].cho_mau.includes(x))) loi.push(`kiem_phap_ly.js: thu_tuc_rieng giành mất tên của mẫu ${x}`);
 
   // Dừng sớm: trái thẩm quyền thì không bắt điền tiếp; chưa rõ trái thẩm quyền thì ô trống vẫn là lỗi.
   const trong = (them) => phieuThu({ tra_cuu: { gcn: [], nguoi: [] } }, Object.fromEntries(PL.BO.tieu_chi.map((t) => [t.ma, { ket_qua: '', ly_do: '', nguon: [], ...them[t.ma] }])));

@@ -41,7 +41,7 @@ const { execFileSync } = require('child_process');
 const L = require('./docx_lib.js');
 const { tronVaoHoSo } = require('./ghep_cau.js');
 const { ghiSo, khoaHoSo, bam } = require('./so_ho_so.js');
-const { docDanhSach, traHoSo, chuaGo, timDanhSach, THU_MUC } = require('./ngan_chan.js');
+const { docDanhSach, traDuLieu, chuaGo, timDanhSach, THU_MUC } = require('./ngan_chan.js');
 const { nguonHoSo } = require('./lam_ngay.js');
 const { cuaSoan, tieuChiCua } = require('./kiem_phap_ly.js');
 
@@ -246,19 +246,16 @@ function main() {
   } else if (!fileNC) {
     console.log(`! CHƯA TRA NGĂN CHẶN — không thấy file .xlsx trong thư mục "${THU_MUC}" cạnh "hs chuyển"/"hs trả lại".`);
   } else {
-    const giaTri = (v) => (v && typeof v === 'object' ? Object.values(v).flatMap(giaTri) : [String(v ?? '')]);
-    const chuHoSo = Object.entries(duLieu)
-      .filter(([k, v]) => !k.startsWith('_') && cauHinh[k] !== v && !['pdf_nguon', 'bo_mau', 'da_kiem_ngan_chan', 'da_kiem_phap_ly'].includes(k))
-      .flatMap(([, v]) => giaTri(v)).concat(path.basename(String(duLieu.pdf_nguon || ''))).join('\n');
-    const trung = traHoSo(dsNC, chuHoSo, Object.values((duLieu.du_kien || {}).nguoi || {}).map((x) => (x || {}).ho_ten));
+    const trung = traDuLieu(dsNC, duLieu, cauHinh);
     const capNhat = fs.statSync(fileNC).mtime.toLocaleString('vi-VN');
     const gio = Math.floor((Date.now() - fs.statSync(fileNC).mtimeMs) / 36e5);
     if (gio >= 24) console.log(`! DANH SÁCH NGĂN CHẶN CŨ — tải về cách đây ${gio} giờ: lấy thư mới nhất rồi soạn lại.`);
+    if (dsNC.bo_qua.length) console.log(`! ${dsNC.bo_qua.length} dòng trong danh sách không có gì để so, cán bộ tự dò: dòng ${dsNC.bo_qua.slice(0, 20).map((x) => x.dong).join(', ')}.`);
     for (const x of dsNC.canh_bao || []) console.log(`! TRA NGĂN CHẶN CHƯA HẾT — ${x.chu}.`);
     const con = chuaGo(trung, duLieu.da_kiem_ngan_chan);
     if (con.length) {
       console.error(`NGĂN CHẶN: hồ sơ trùng ${con.length} dòng trong ${path.basename(fileNC)} (cập nhật ${capNhat}) — không sinh văn bản.`);
-      for (const d of con.slice(0, 15)) console.error(`  [${d.ma}] trùng ${d.khop} — "${d.trang}" dòng ${d.dong}: ${d.mo_ta.slice(0, 220)}`);
+      for (const d of con.slice(0, 15)) console.error(`  [${d.ma}] ${d.nghi ? 'NGHI trùng' : 'trùng'} ${d.khop} — "${d.trang}" dòng ${d.dong}: ${d.mo_ta.slice(0, 220)}`);
       console.error('Báo cán bộ xem các dòng trên. Chỉ khi CÁN BỘ xác nhận không phải hồ sơ này mới ghi');
       console.error('"da_kiem_ngan_chan": "<lời cán bộ, kèm mã [NC-…] của từng dòng đã xem>" vào ho_so.json rồi chạy lại.');
       vaoSo(ts, duLieu, { ro, bo_mau: tenBoMau, trang_thai: 'hong', ly_do: `ngăn chặn: ${con[0].khop}` });

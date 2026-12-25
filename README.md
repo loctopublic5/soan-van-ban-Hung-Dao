@@ -19,7 +19,7 @@ các thông báo trả lại; các quyết định của UBND thành phố Hà N
 ```
 <thư mục hồ sơ>\
 ├── hs chuyển\                       ← nguồn BC-TB-PC; thư mục con mang tên mẫu
-├── ngăn chặn\                    ← danh sách ngăn chặn giao dịch (.xlsx), tác vụ đọc mail tải về mỗi giờ
+├── ngăn chặn\                    ← danh sách ngăn chặn giao dịch (.xlsx), tác vụ đọc mail tải về mỗi giờ; có bản mới thì chạy `ra_soat_ngan_chan.js --goc` để rà lại hồ sơ đã soạn
 ├── hs trả lại\                      ← nguồn trả lại; thư mục con mang tên dạng
 ├── kết quả chuyển\<tên chủ> - <mẫu>\  ← mỗi hồ sơ một thư mục; cạnh đó _lam_viec\, _so_ho_so\
 └── kết quả trả lại\<tên chủ> - <mẫu>\
@@ -31,7 +31,7 @@ Một plugin, bốn skill (văn bản trả lời CCTT đã tách sang plugin `v
 
 | Skill | Gọi | Làm gì |
 |---|---|---|
-| `kiem-tra-phap-ly` | `/kiem-tra-phap-ly`, "kiểm tra pháp lý, có làm được không…" | chạy TRƯỚC khi soạn: thẩm quyền, ngăn chặn, điều kiện, hồ sơ; ra phiếu ở `kiểm tra pháp lý\` |
+| `kiem-tra-phap-ly` | `/kiem-tra-phap-ly`, "kiểm tra pháp lý, có làm được không…" | chạy TRƯỚC khi soạn: thẩm quyền, ngăn chặn, điều kiện, hồ sơ; có cả đăng ký, thay đổi, xóa thế chấp; ra phiếu ở `kiểm tra pháp lý\` |
 | `soan-van-ban` | `/soan-van-ban`, "soạn báo cáo / thông báo / phiếu chuyển…" | bộ BC-TB-PC trình ký (9 bộ mẫu) |
 | `soan-tra-lai` | `/soan-tra-lai`, "trả lại hồ sơ…" | thông báo trả lại hồ sơ (10 dạng), tên gọi luôn "trả lại <dạng>" |
 | `soan-mat-gcn` | `/soan-mat-gcn`, "mất giấy chứng nhận…" | bộ 3 văn bản cấp lại GCN do mất (CV, BC, QD) |

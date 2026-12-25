@@ -33,6 +33,26 @@ const soGiayTo = (s) => (String(s || '').match(/(?<!\d)(?:\d{12}|\d{9}|\d{3}(?:[
 // Chữ hay đứng ngay sau họ tên mà không phải phần tiếp của tên.
 const SAU_TEN = new Set('sinh cccd cmnd cmt căn chứng số ngày địa thường hộ và cùng vợ chồng ông bà gcn'.split(' '));
 
+// Lớp "nghi trùng": bản scan mờ đọc sai một chữ số, danh sách gõ không dấu, dòng chỉ ghi thửa đất.
+const khongDau = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+/** Cùng độ dài, khác đúng một ký tự hoặc đảo hai ký tự liền nhau. */
+function lechMot(a, b) {
+  if (a.length !== b.length || a === b) return false;
+  const k = [...a].flatMap((x, i) => (x === b[i] ? [] : [i]));
+  return k.length === 1 || (k.length === 2 && k[1] === k[0] + 1 && a[k[0]] === b[k[1]] && a[k[1]] === b[k[0]]);
+}
+const ganSeri = (a, b) => {
+  const [x, y] = [a, b].map((s) => s.match(/^(\p{L}+)(\d+)$/u));
+  return !!x && !!y && (x[2] === y[2] ? x[1] !== y[1] : x[1] === y[1] && lechMot(x[2], y[2]));
+};
+const SO = '(?:\\s+đất)?(?:\\s+số)?[\\s:]*';
+const NHIEU = '(\\d+(?:\\s*(?:,|;|và)\\s*\\d+)*)';
+const TO = `(?:tờ(?:\\s+bản\\s+đồ)?|tbđ|bđ)(?:\\s+số)?[\\s:]*(\\d+)`;
+const RE_THUA = [new RegExp(`thửa${SO}${NHIEU}[^\\d]{0,30}?${TO}`, 'giu'), new RegExp(`${TO}[^\\d]{0,30}?thửa${SO}${NHIEU}`, 'giu')];
+/** "thửa đất số 19, 20, tờ bản đồ số 5" → ["19/5", "20/5"] (thửa/tờ). */
+const thuaTrong = (s) => RE_THUA.flatMap((re, i) => [...String(s || '').normalize('NFC').matchAll(re)]
+  .flatMap((m) => m[1 + i].match(/\d+/g).map((x) => `${+x}/${+m[2 - i]}`)));
+
 // Ô ghi nhiều người không xuống dòng ("Trần Văn Ất Phạm Thị Bính"): tách trước một họ phổ
 // biến khi cả hai phần đều đủ 3 chữ, để "Mai Duy Dương" không bị cắt thành "Mai Duy".
 const HO = new Set('nguyễn trần lê phạm hoàng huỳnh phan vũ võ đặng bùi đỗ ngô dương đinh trương trịnh đoàn vương phùng kiều lương khuất nghiêm'.split(' '));
@@ -74,7 +94,7 @@ const banKhac = (tm, moc = 0) => fs.readdirSync(tm).find((x) => /\.(xls|xlsb|xls
  * Mọi dòng có họ tên, số seri hoặc số giấy tờ của mọi trang tính: { trang, dong, ten[], seri[], mo_ta }.
  * File hỏng thì trả rỗng: nơi gọi coi rỗng là CHƯA tra. Mảng kèm canh_bao[{ chu, trang? }]: phần chưa tra được.
  */
-function docDanhSach(file) {
+function docDanhSach(file, soVoiBanTruoc = true) {
   let m;
   try { m = L.docZip(file); } catch (e) { console.error(`! Không mở được danh sách ngăn chặn ${path.basename(file)}: ${e.message}`); return []; }
   const ss = L.layNoiDung(m, 'xl/sharedStrings.xml') || '';
@@ -84,6 +104,7 @@ function docDanhSach(file) {
   const dich = Object.fromEntries([...rels.matchAll(/<Relationship [^>]*?Id="([^"]+)"[^>]*?Target="([^"]+)"/g)].map((x) => [x[1], x[2]]));
   const ra = [];
   ra.canh_bao = [];
+  ra.bo_qua = []; // dòng có chữ mà không có tên, số GCN, số giấy tờ hay thửa để so
   const moi = banKhac(path.dirname(file), fs.statSync(file).mtimeMs);
   if (moi) ra.canh_bao.push({ chu: `có "${moi}" mới hơn nhưng không đọc được: mở bằng Excel, lưu thành .xlsx rồi chạy lại` });
   for (const s of (L.layNoiDung(m, 'xl/workbook.xml') || '').match(/<sheet [^>]*>/g) || []) {
@@ -105,7 +126,8 @@ function docDanhSach(file) {
         const tim = (re) => Object.keys(o).find((k) => re.test(chuan(o[k])));
         if (Object.keys(o).length > 1 && tim(COT_TEN)) {
           cot = { ten: tim(COT_TEN), seri: tim(/giấy chứng nhận|gcn|seri|số phát hành/), ghi: tim(/^ghi chú$/),
-            nhan: tim(/^ngày tháng nhận$/), cq: tim(/^cơ quan gửi$/), dc: tim(/^địa chỉ$/) };
+            nhan: tim(/^ngày tháng nhận$/), cq: tim(/^cơ quan gửi$/), dc: tim(/^địa chỉ$/),
+            thua: tim(/^(số )?thửa/), to: tim(/^(số )?tờ/) };
           continue;
         }
       }
@@ -118,22 +140,32 @@ function docDanhSach(file) {
       const cacO = Object.values(o).map((x) => String(x).trim());
       const seri = [...new Set(cacO.flatMap((x) => seriTrong(x.replace(/^([A-ZĐ]{1,2})\s?(\d{5})$/u, '$1 0$2'))))];
       const giayTo = cacO.flatMap((x) => (/^\d{10,11}$/.test(x) ? [x.padStart(12, '0')] : soGiayTo(x)));
-      if (!moiTen.some((x) => x.includes(' ')) && !seri.length && !giayTo.length) continue;
+      const thua = [...new Set([...cacO.flatMap(thuaTrong), ...(o[c1.thua] && o[c1.to] ? thuaTrong(`thửa ${o[c1.thua]} tờ ${o[c1.to]}`) : [])])];
+      if (!moiTen.some((x) => x.includes(' ')) && !seri.length && !giayTo.length && !thua.length) {
+        if (cot && cacO.some((x) => /\p{L}\s+\p{L}/u.test(x))) ra.bo_qua.push({ trang, dong });
+        continue;
+      }
       coDong += 1;
       const moTa = (cot ? [o[cot.ten], o[cot.seri], o[cot.dc], cot.nhan && ngay(o[cot.nhan]) && `nhận ${ngay(o[cot.nhan])}`, o[cot.cq], o[cot.ghi]] : cacO)
         .map((x) => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
-      ra.push({ trang, dong, ten, ten_ngan, seri, giay_to: giayTo, mo_ta: moTa });
+      ra.push({ trang, dong, ten, ten_ngan, seri, giay_to: giayTo, thua, mo_ta: moTa });
     }
     if (!cot && coDong) ra.canh_bao.push({ trang, chu: `trang "${trang}" không thấy cột họ tên, mới tra số GCN và số giấy tờ (${coDong} dòng): cán bộ tự dò họ tên ở trang này` });
   }
+  // Tải dở, gửi nhầm bản rút gọn: danh sách mới hụt quá nửa so với bản liền trước thì không tin.
+  const truoc = soVoiBanTruoc && cacDanhSach(path.dirname(file)).find((x) => path.resolve(x) !== path.resolve(file) && fs.statSync(x).mtimeMs <= fs.statSync(file).mtimeMs);
+  const coTruoc = truoc ? docDanhSach(truoc, false).length : 0;
+  if (coTruoc > 2 * ra.length) ra.canh_bao.push({ chu: `danh sách mới chỉ có ${ra.length} dòng, bản trước "${path.basename(truoc)}" có ${coTruoc}: hỏi lại văn thư; đúng là rút ngắn thì chuyển bản trước ra khỏi thư mục` });
   return ra;
 }
 
 /**
  * Dòng danh sách trùng hồ sơ: trùng số seri GCN, số CCCD/CMND, hoặc nguyên họ tên (đúng ranh giới từ).
+ * Không trùng hẳn mà gần giống thì vẫn trả về, kèm nghi: true.
+ * thua: thửa đất của hồ sơ dạng "19/5" (thửa/tờ), chỉ so với dòng không ghi số GCN.
  * nguoi: họ tên từng người (nếu có) để so cả tên 2 chữ. `ma` của mỗi dòng dùng để cán bộ gỡ đúng dòng đó.
  */
-function traHoSo(ds, chuHoSo, nguoi = []) {
+function traHoSo(ds, chuHoSo, nguoi = [], thua = []) {
   const seri = new Set(seriTrong(chuHoSo));
   const giayTo = new Set(soGiayTo(chuHoSo));
   // Giữ chữ hoa song song để biết tên trong hồ sơ có còn nối tiếp không: "Trần Thị Mơ" trong danh
@@ -153,31 +185,55 @@ function traHoSo(ds, chuHoSo, nguoi = []) {
     return false;
   };
   const ra = [];
+  const them = (d, khop, nghi) => ra.push({ ...d, khop, ...(nghi && { nghi }), ma: `NC-${crypto.createHash('sha1').update([khop, d.trang, d.mo_ta].join('|')).digest('hex').slice(0, 6)}` });
   for (const d of ds) {
     const s = d.seri.filter((x) => seri.has(x));
     const g = d.giay_to.filter((x) => giayTo.has(x));
     const t = [...d.ten.filter(coTen), ...(d.ten_ngan || []).filter((x) => tenNguoi.has(x))];
     const khop = s.length ? `số GCN ${s.join(', ')}` : g.length ? `số giấy tờ ${g.join(', ')}` : t.length ? `họ tên ${t[0]}` : '';
-    if (khop) ra.push({ ...d, khop, ma: `NC-${crypto.createHash('sha1').update([khop, d.trang, d.mo_ta].join('|')).digest('hex').slice(0, 6)}` });
+    if (khop) them(d, khop);
+    else {
+      const ganS = d.seri.flatMap((x) => [...seri].filter((y) => ganSeri(x, y)).map((y) => `số GCN ${y}, danh sách ghi ${x}`));
+      const ganG = d.giay_to.flatMap((x) => [...giayTo].filter((y) => lechMot(x, y)).map((y) => `số giấy tờ ${y}, danh sách ghi ${x}`));
+      // shortcut: họ tên chỉ nghi khi một bên gõ hoàn toàn không dấu; bắt cả tên lệch một dấu ("Hùng"/"Hưng") thì hồ sơ nào cũng dừng.
+      const ganT = d.ten.flatMap((x) => [...tenNguoi].filter((y) => khongDau(x) === khongDau(y) && [x, y].includes(khongDau(x))).map((y) => `họ tên ${y} (gõ không dấu)`));
+      const ganD = d.seri.length ? [] : (d.thua || []).filter((x) => thua.includes(x)).map((x) => `thửa ${x.replace('/', ' tờ ')}, xem có đúng xã không`);
+      const gan = [...ganS, ...ganG, ...ganT, ...ganD][0];
+      if (gan) them(d, gan, true);
+    }
   }
-  return ra.sort((a, b) => b.khop.startsWith('số') - a.khop.startsWith('số'));
+  return ra.sort((a, b) => !!a.nghi - !!b.nghi || b.khop.startsWith('số') - a.khop.startsWith('số'));
 }
 
 /** Dòng trùng chưa được gỡ: lời cán bộ phải kèm mã của từng dòng, để dòng thêm sau này không đi theo lần xác nhận cũ. */
 const chuaGo = (trung, daKiem) => trung.filter((d) => !String(daKiem || '').includes(d.ma));
 
+/** Tra cả ho_so.json: mọi giá trị trừ giá trị cố định của Chi nhánh, thêm tên file hồ sơ và thửa gốc. */
+function traDuLieu(ds, duLieu, cauHinh) {
+  const giaTri = (v) => (v && typeof v === 'object' ? Object.values(v).flatMap(giaTri) : [String(v ?? '')]);
+  const chu = Object.entries(duLieu)
+    .filter(([k, v]) => !k.startsWith('_') && cauHinh[k] !== v && !['pdf_nguon', 'bo_mau', 'da_kiem_ngan_chan', 'da_kiem_phap_ly'].includes(k))
+    .flatMap(([, v]) => giaTri(v)).concat(path.basename(String(duLieu.pdf_nguon || ''))).join('\n');
+  const dk = duLieu.du_kien || {};
+  const thua = [dk.thua_cu, ...[].concat(dk.thua_goc || []), { so: duLieu.thua_cu_so, to: duLieu.thua_cu_to }]
+    .filter((t) => t && t.so && t.to).flatMap((t) => thuaTrong(`thửa ${t.so} tờ ${t.to}`));
+  return traHoSo(ds, chu, Object.values(dk.nguoi || {}).map((x) => (x || {}).ho_ten).filter(Boolean), thua);
+}
+
+const cacDanhSach = (tm) => fs.readdirSync(tm).filter((x) => /\.xlsx$/i.test(x) && !x.startsWith('~$'))
+  .map((x) => path.join(tm, x)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+
 /** File .xlsx mới nhất trong "<gốc>\ngăn chặn\" — null nếu thư mục chưa có. */
 function timDanhSach(goc) {
   const tm = path.join(goc, THU_MUC);
   if (!fs.existsSync(tm)) return null;
-  const f = fs.readdirSync(tm).filter((x) => /\.xlsx$/i.test(x) && !x.startsWith('~$'))
-    .map((x) => path.join(tm, x)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  const f = cacDanhSach(tm);
   const khac = f[0] ? '' : banKhac(tm);
   if (khac) console.error(`! Danh sách "${khac}" không phải .xlsx: mở bằng Excel, lưu thành .xlsx rồi chạy lại.`);
   return f[0] || null;
 }
 
-module.exports = { docDanhSach, traHoSo, chuaGo, seriTrong, timDanhSach, tachTen, tenTrongO, THU_MUC };
+module.exports = { docDanhSach, traHoSo, traDuLieu, thuaTrong, chuaGo, seriTrong, timDanhSach, tachTen, tenTrongO, THU_MUC };
 
 if (require.main === module) {
   const ts = {};
@@ -188,5 +244,6 @@ if (require.main === module) {
   for (const d of ds) trang[d.trang] = (trang[d.trang] || 0) + 1;
   console.log(`Đọc ${ds.length} dòng: ${Object.entries(trang).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
   for (const x of ds.canh_bao || []) console.log(`  ! ${x.chu}`);
-  if (ts.tim) for (const d of traHoSo(ds, ts.tim)) console.log(`  TRÙNG [${d.ma}] ${d.khop} — "${d.trang}" dòng ${d.dong}: ${d.mo_ta}`);
+  if (ds.bo_qua && ds.bo_qua.length) console.log(`  ! ${ds.bo_qua.length} dòng không có gì để so, cán bộ tự dò: ${ds.bo_qua.map((x) => `"${x.trang}" dòng ${x.dong}`).slice(0, 20).join(', ')}`);
+  if (ts.tim) for (const d of traHoSo(ds, ts.tim)) console.log(`  ${d.nghi ? 'NGHI TRÙNG' : 'TRÙNG'} [${d.ma}] ${d.khop} — "${d.trang}" dòng ${d.dong}: ${d.mo_ta}`);
 }

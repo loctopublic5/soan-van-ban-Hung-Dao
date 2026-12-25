@@ -254,6 +254,23 @@ giờ) thì lấy danh sách mới bằng Gmail connector, rồi chạy lại đ
 3. Không có Gmail connector hay không tìm thấy thư: nói rõ hồ sơ chưa được tra ngăn chặn, không
    tự cho qua.
 
+**`NGHI trùng`** (GCN hoặc căn cước lệch một chữ số, tên gõ không dấu, dòng danh sách chỉ ghi thửa đất) cũng dừng: mở lại
+bản scan đối chiếu số trước. Đọc sai thì sửa số rồi chạy lại; đọc đúng thì đưa cán bộ xem dòng đó, gỡ bằng mã như trên.
+
+### Vòng ngoài: rà lại mỗi khi có danh sách mới
+
+Lệnh ngăn chặn có thể đến sau khi văn bản đã soạn, đang chờ ký. Vì vậy **ngay sau khi chép danh sách mới vào**, và trước khi
+trình ký một lô, chạy hai lệnh:
+
+```bash
+node scripts/ra_soat_ngan_chan.js --thu "<...>\ngăn chặn\<danh sách mới>.xlsx"   # danh sách này máy đọc được tới đâu
+node scripts/ra_soat_ngan_chan.js --goc "<thư mục tổng của phòng>"              # tra lại mọi phiếu và hồ sơ đã soạn
+```
+
+Lệnh đầu chỉ in số dòng, không in tên. Có dòng `✗` hoặc `!` thì báo nguyên cho người dùng: những dòng đó cán bộ phải tự dò.
+Lệnh sau in `DỪNG` thì báo ngay, đọc rõ hồ sơ nào `ĐÃ RA VĂN BẢN`: không trình ký, không trả kết quả tới khi cán bộ xem.
+Không tự xóa văn bản đã soạn.
+
 Mỗi lần bàn giao kèm dòng `Tra ngăn chặn` script in (file nào, cập nhật lúc nào).
 
 ## Bàn giao

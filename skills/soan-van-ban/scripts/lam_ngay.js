@@ -710,5 +710,5 @@ function main() {
   if (dem.loi) console.log(`${dem.loi} hồ sơ vướng, xem dòng ✗ ở trên.`);
 }
 
-module.exports = { chonBoMau, nguonHoSo, tenTheoNguon };
+module.exports = { boDau, chonBoMau, nguonHoSo, tenTheoNguon };
 if (require.main === module) main();
